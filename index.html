@@ -914,7 +914,10 @@ function dogHead(L,x,y,m,ears,squint){
  poly([[x+7,y+3.4],[x+8.6,y+.8],[x+9.8,y+2.4],[x+11.6,y+.2],[x+12.6,y+2.6],[x+10.6,y+3.8]],L.tan);
  if(squint)Ln([[x+8.8,y+5.4],[x+11.3,y+5.1]],'#111',.7);
  else if(L.cute){E(x+10,y+4.8,2.05,2.05,'#1f1109');E(x+10.7,y+4,.8,.8,'#fff');E(x+9.4,y+5.7,.4,.4,'#fff');Ln([[x+8,y+1.6],[x+10,y+.9],[x+12,y+1.7]],L.tan,.8)}
- else{E(x+10,y+5,1.45,1.35,'#1f1109');E(x+10.4,y+4.4,.5,.5,'#fff');Ln([[x+8.8,y+6.6],[x+11.4,y+6.4]],L.tanD,.45)}
+ else{// big soft puppy eyes: warm iris, deep pupil, two highlights, lifted brow
+  E(x+8.4,y+4.7,2.7,2.6,'#120a06');E(x+8.5,y+4.9,2.25,2.15,'#6a3a16');E(x+8.6,y+5.1,1.6,1.55,'#0e0604');
+  E(x+7.6,y+3.8,1,.95,'#fff');E(x+9.5,y+6,.5,.5,'#fff');
+  Ln([[x+5.8,y+1.8],[x+7.8,y+.7],[x+10.6,y+1.2]],L.tan,.9)}
  E(x+8,y+9,2.8,2.1,L.tan);
  if(L.cute)Q([[x+9.4,y+8+j*.5],[x+23.6,y+6.8+j],[x+24.8,y+10+j],[x+22.6,y+13.6+j],[x+17,y+15.2+j],[x+12,y+14.4+j],[x+9.2,y+12.4]],L.tan);else poly([[x+9.4,y+8+j*.5],[x+23.6,y+6.8+j],[x+24.6,y+10+j],[x+23,y+12.4+j],[x+22.2,y+14.6+j],[x+20.6,y+13.4+j],[x+19.2,y+16.2+j],[x+17.4,y+14.6+j],[x+15.6,y+16.8+j],[x+14.2,y+14.4+j],[x+12.2,y+15.4+j],[x+11.4,y+13+j],[x+9.2,y+12.4]],L.tan);
  [[12.6,10],[15.4,11],[18.2,11.4],[21,10.6]].forEach(([a,b],i)=>Ln([[x+a,y+b+j],[x+a+(i%2?.5:-.3),y+b+3+j]],L.tanD,.45));
@@ -3612,8 +3615,9 @@ function drawPause(){
 }
 
 function drawSelect(){
- R(0,0,W,H,'#1d1230');
- for(let y=0;y<H;y+=12)for(let x=(y/12%2)*12;x<W;x+=24){ctx.fillStyle='rgba(31,138,150,.25)';ctx.beginPath();ctx.moveTo(x,y+12);ctx.lineTo(x+6,y);ctx.lineTo(x+12,y+12);ctx.fill()}
+ // the chosen arena plays behind the roster, empty of fighters and watchers
+ const f0=F;F=[];drawStage(arenaId());F=f0;
+ R(0,0,W,30,'rgba(12,4,20,.55)');R(0,176,W,H-176,'rgba(12,4,20,.6)');
  T('SCEGLI CHI MENA',W/2,8,16,'#e8b330','center');
  const cw=70,gap=10,x0=(W-(ROSTER.length*cw+(ROSTER.length-1)*gap))/2,y0=184;
  ROSTER.forEach((r,i)=>{
