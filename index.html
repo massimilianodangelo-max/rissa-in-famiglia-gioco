@@ -278,6 +278,7 @@ const SFX={
  heavy:()=>{noise(.18,.28,150);tone(95,.18,'sawtooth',.1,-50)},
  block:()=>{tone(950,.05,'square',.04);noise(.04,.08,2500)},
  whoosh:()=>noise(.09,.05,1800),
+ boom:()=>{noise(.22,.05,2500);tone(220,.25,'sawtooth',.03,600);tone(70,.9,'sine',.26,-35,.12);tone(140,.5,'triangle',.12,-90,.12);noise(.5,.16,90);tone(880,.6,'triangle',.025,0,.14);tone(1320,.5,'triangle',.018,0,.17)},
  ring:()=>[0,.08,.16].forEach((d,i)=>tone(i%2?1320:1760,.06,'sine',.06,0,d)),
  jump:()=>tone(300,.09,'square',.03,220),
  thud:()=>{noise(.15,.2,80);tone(70,.15,'sine',.12,-30)},
@@ -3599,7 +3600,7 @@ function startFilm(){G.phase='film';G.pt=0;G.duck=0;G.filmKey=false;G.filmAudio0
 function updFilm(){
  G.pt++;if(G.duck>0)G.duck--;
  const p=G.pt-FILM.PRO;if(p>=0&&p<ROSTER.length*FILM.EACH){const i=p/FILM.EACH|0,t=p%FILM.EACH;
-  if(t===196)G.duck=36}
+  if(t===10)SFX.boom()}
  if(G.pt===FILM.PRO+ROSTER.length*FILM.EACH+270)SFX.ko();
  if(hit(...OK,'Escape')){
   // the very first key often only wakes the audio up: keep watching, skip on the next one
@@ -3622,7 +3623,6 @@ function drawFilm(){
   drawStage(HOME[r.id]||'colosseo');R(0,0,W,H,'rgba(8,4,14,.62)');
   // coloured slash and speed lines, like a fighting-game portrait card
   ctx.fillStyle=W2.col;ctx.globalAlpha=.85;ctx.beginPath();ctx.moveTo(-40+(1-k)*-300,0);ctx.lineTo(250+(1-k)*-300,0);ctx.lineTo(190+(1-k)*-300,H);ctx.lineTo(-40+(1-k)*-300,H);ctx.fill();ctx.globalAlpha=1;
-  for(let j=0;j<14;j++){const y=(j*41+s*5)%H;R(0,y,230,1,'rgba(255,255,255,.08)')}
   // the fighter slides in, then poses when the joke lands
   const joke=s>=196,sx=118-(1-k)*260,sc=r.dog?1.9:1.55;
   ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(sx,250,r.dog?60:48,8,0,0,7);ctx.fill();
