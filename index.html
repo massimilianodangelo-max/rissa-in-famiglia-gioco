@@ -14,11 +14,12 @@
    PICTURE: the game canvas itself, big, inside a black bezel.
    COLOUR and TYPE: deep teal ground, mustard accent, black bezel; Press Start 2P for headings, Rubik for text.
    LAYOUT: modest title, cabinet, controls in two cards, stacked below 600px. */
-:root{color-scheme:dark;--bg:#0d3a41;--bg2:#0a2c32;--ink:#f4f1e8;--mus:#e8b330;--teal:#1f8a96;--blk:#0b0b0d}
+:root{color-scheme:dark;--bg:#1d1230;--bg2:#2a1b42;--ink:#f4f1e8;--mus:#e8b330;--teal:#1f8a96;--blk:#0b0b0d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
 .cab{background:#000;display:flex;justify-content:center}
-.screen{width:min(100vw,calc(100vh*16/9))}
+.screen{width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9))}
+.coarse .screen{width:min(100vw,calc((100dvh - 150px)*16/9))}
 canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;outline:none;cursor:pointer}
 canvas:focus-visible{outline:2px solid var(--mus);outline-offset:-2px}
 #touch{display:none;justify-content:space-between;gap:12px;padding:12px 2px 2px;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -202,6 +203,65 @@ let AC=null,muted=false;
 function audioInit(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
 function tone(f,d,type='square',v=.07,slide=0,delay=0){if(!AC||muted)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03)}
 function noise(d,v=.15,hp=800){if(!AC||muted)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=AC.createGain();g.gain.value=v;s.connect(f).connect(g).connect(AC.destination);s.start()}
+/* ---------- music: original chiptune loops, sequenced with Web Audio ---------- */
+const MUS={cur:null,step:0,next:0,out:null,nb:null};
+const mf=m=>440*2**((m-69)/12);
+// a bar is a list of [midi|null, length in 16ths]; returns {step:[midi,len]}
+function seqBars(bars){const ev={};let s=0;for(const bar of bars){for(const[m,l]of bar){if(m!=null)ev[s]=[m,l];s+=l}}return ev}
+function patBars(roots,pat,len=16){const ev={};roots.forEach((r,b)=>pat.forEach((o,i)=>{if(o!=null)ev[b*len+i*(len/pat.length)]=[r+o,len/pat.length]}));return ev}
+function arpBars(chords,len=16){const ev={};chords.forEach((c,b)=>{for(let i=0;i<len;i++)ev[b*len+i]=[c[i%c.length],1]});return ev}
+function padBars(chords){const ev={};chords.forEach((c,b)=>{ev[b*16]=[c,16]});return ev}
+const TRACKS={
+ // epic and stately, D minor: i - VI - VII - V
+ title:(()=>{const roots=[38,34,36,33,38,34,36,33],ch=[[62,65,69],[58,62,65],[60,64,67],[61,64,69]];
+  return{bpm:104,len:128,voices:[
+   {type:'sawtooth',vol:.05,cut:900,ev:patBars(roots,[0,null,12,0,null,0,12,7])},
+   {type:'triangle',vol:.03,chord:true,ev:padBars([...ch,...ch])},
+   {type:'square',vol:.035,cut:2600,ev:seqBars([
+    [[74,4],[76,2],[77,2],[76,4],[74,4]],[[77,6],[74,2],[70,4],[72,4]],[[76,4],[79,4],[77,2],[76,2],[72,4]],[[73,4],[76,4],[81,8]],
+    [[81,4],[79,2],[77,2],[76,4],[74,4]],[[77,4],[74,4],[70,4],[74,4]],[[72,4],[76,4],[79,4],[84,4]],[[85,4],[81,4],[76,4],[73,4]]])}],
+   drums:{k:[0,10],s:[8],h:[0,4,8,12],fill:{s:[120,122,124,126]}}}})(),
+ // driving fight theme, E minor: i - VI - VII - V
+ fight:(()=>{const roots=[40,36,38,35,40,36,38,35],ch=[[64,67,71,76],[60,64,67,72],[62,66,69,74],[63,66,71,75]];
+  return{bpm:150,len:128,voices:[
+   {type:'square',vol:.04,cut:700,ev:patBars(roots,[0,12,0,12,0,12,0,12,0,12,0,12,0,12,10,12])},
+   {type:'square',vol:.014,cut:3200,ev:arpBars([...ch,...ch])},
+   {type:'sawtooth',vol:.03,cut:2400,ev:seqBars([
+    [[null,16]],[[null,16]],[[null,8],[74,2],[76,2],[78,4]],[[75,4],[78,4],[83,8]],
+    [[76,3],[79,3],[83,2],[81,4],[79,4]],[[79,3],[76,3],[72,2],[76,8]],[[78,3],[81,3],[86,2],[83,4],[81,4]],[[78,4],[75,4],[71,4],[78,4]]])}],
+   drums:{k:[0,6,8,10],s:[4,12],h:[0,2,4,6,8,10,12,14],fill:{s:[120,121,122,124,125,126,127]}}}})(),
+ // short victory fanfare in C major, played once
+ win:{bpm:132,len:48,once:true,voices:[
+   {type:'square',vol:.045,cut:3000,ev:seqBars([[[72,2],[72,2],[72,2],[72,6],[68,4]],[[70,4],[72,3],[70,1],[72,8]],[[null,16]]])},
+   {type:'triangle',vol:.04,chord:true,ev:{0:[[60,64,67],12],12:[[56,60,63],4],16:[[58,62,65],8],24:[[60,64,67],16]}},
+   {type:'sawtooth',vol:.04,cut:800,ev:{0:[48,12],12:[44,4],16:[46,8],24:[48,16]}}],
+   drums:{k:[0,12,16,24],s:[24],h:[]}}
+};
+function musicOut(){if(!MUS.out){MUS.out=AC.createGain();MUS.out.gain.value=muted?0:.9;MUS.out.connect(AC.destination);
+  const n=AC.sampleRate*.4|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;MUS.nb=b}return MUS.out}
+function mVoice(type,m,t,d,vol,cut){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(mf(m),t);
+ let node=o;if(cut){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;o.connect(f);node=f}
+ node.connect(g);g.connect(musicOut());g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.setValueAtTime(vol*.75,t+Math.min(d*.5,.08));g.gain.linearRampToValueAtTime(0,t+d*.95);o.start(t);o.stop(t+d)}
+function mDrum(k,t){const out=musicOut();
+ if(k==='k'){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(out);o.start(t);o.stop(t+.18);return}
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),d=k==='s'?.13:.035;s.buffer=MUS.nb;f.type=k==='s'?'bandpass':'highpass';f.frequency.value=k==='s'?1800:7000;
+ g.gain.setValueAtTime(k==='s'?.09:.025,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random()*.2);s.stop(t+d)}
+function musicStep(tr,st,t,spb){
+ for(const v of tr.voices){const e=v.ev[st];if(!e)continue;const d=e[1]*spb;if(v.chord)e[0].forEach(m=>mVoice(v.type,m,t,d,v.vol/1.6,v.cut));else mVoice(v.type,e[0],t,d,v.vol,v.cut)}
+ const D=tr.drums,b=st%16,fill=D.fill&&D.fill.s&&st>=120;
+ if(D.k.includes(b))mDrum('k',t);if(fill?D.fill.s.includes(st):D.s.includes(b))mDrum('s',t);if(D.h.includes(b))mDrum('h',t);
+}
+function musicTick(){
+ if(!AC||AC.state!=='running'||!MUS.cur)return;const tr=TRACKS[MUS.cur],spb=60/tr.bpm/4;
+ if(MUS.next<AC.currentTime)MUS.next=AC.currentTime+.05;
+ MUS.out&&MUS.out.gain.setTargetAtTime(muted?0:(G.paused?.35:.9),AC.currentTime,.08);
+ while(MUS.cur&&MUS.next<AC.currentTime+.25){musicStep(tr,MUS.step,MUS.next,spb);MUS.next+=spb;if(++MUS.step>=tr.len){if(tr.once){MUS.cur='done';break}MUS.step=0}}
+}
+function musicFor(ph){return ph==='intro'||ph==='fight'||ph==='ko'?'fight':ph==='end'?'win':'title'}
+function setMusic(name){if(MUS.cur===name||(name==='win'&&MUS.cur==='done'))return;if(MUS.cur==='done'&&name==='win')return;MUS.cur=name;MUS.step=0;MUS.next=0;
+ if(MUS.out&&AC){const g=MUS.out.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(muted?0:.9,t+.3)}}
+if(!document.body.classList.contains('padmode'))setInterval(musicTick,40);
+
 const SFX={
  hit:()=>{noise(.1,.22,400);tone(160,.1,'square',.08,-90)},
  heavy:()=>{noise(.18,.28,150);tone(95,.18,'sawtooth',.1,-50)},
@@ -1689,7 +1749,7 @@ function panelBg(c1,c2){
 }
 function drawCards(){
  const r=ROSTER[G.card],cd=CARDS[r.id];
- drawStage(HOME[r.id]);R(0,0,W,H,'rgba(6,24,28,.55)');
+ drawStage(HOME[r.id]);R(0,0,W,H,'rgba(22,10,36,.6)');
  R(0,0,W,22,'rgba(0,0,0,.6)');T('SCHEDE PERSONAGGI',W/2,7,8,'#e8b330','center',null);
  T('◀ A',10,9,6,'#7fd7ff','left',null);T('D ▶',W-10,9,6,'#7fd7ff','right',null);
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(96,246,56,7,0,0,7);ctx.fill();
@@ -1706,7 +1766,7 @@ function drawCards(){
  R(px,y-2,pw-8,1,'#3e5b61');
  const mv=r.moves;T('MOSSE',px,y+2,6,'#e8b330',null);
  [['SP1',mv.s1.name],['SP2',mv.s2.name],['SUPER',mv.su.name]].forEach(([k,n],i)=>{T(k,px,y+12+i*9,6,'#7fd7ff',null);T(n,px+42,y+12+i*9,6,'#fff',null)});
- ROSTER.forEach((q,i)=>{const x=W/2-ROSTER.length*7+i*14;R(x,252,10,6,i===G.card?'#e8b330':'#33464a')});
+ ROSTER.forEach((q,i)=>{const x=W/2-ROSTER.length*7+i*14;R(x,252,10,6,i===G.card?'#e8b330':'#3e2c5a')});
  if(G.tick%70<50)T('C: COSTUME ALTERNATIVO · ESC: MENU',96,258,5,'#cfe9ec','center',null);
 }
 function updCards(){
@@ -1784,7 +1844,7 @@ function drawTitle(){
  drawLogo(-2+Math.sin(G.tick*.05)*1.2);ctx.restore();
  if(G.tt>20){MENU.forEach((s,i)=>{const on=G.menu===i,y=134+i*17;R(150,y,180,14,on?'rgba(232,179,48,.95)':'rgba(10,2,8,.7)');if(on){R(150,y,180,1,'#fff3c0');R(150,y+13,180,1,'#8a5a10')}T(s,W/2,y+3.5,7,on?'#111':'#fff','center',on?null:'#000');if(on){T('▶',156,y+3.5,7,'#111','left',null)}});
  R(166,186,148,11,'rgba(10,2,8,.7)');if(G.tick%70<50)T(coarse?'TOCCA OK PER INIZIARE':'W/S SCEGLI · INVIO CONFERMA',W/2,188.5,5,'#fff6c8','center')}
- T('M: AUDIO',W-6,6,6,'#cfd8e3','right');
+ T(!AC||AC.state!=='running'?'PREMI UN TASTO PER LA MUSICA':muted?'M: AUDIO OFF':'M: AUDIO ON',W-6,6,6,'#cfd8e3','right');
 }
 function updTitle(){
  if(hit('KeyW','ArrowUp')){G.menu=(G.menu+MENU.length-1)%MENU.length;SFX.sel()}
@@ -1821,7 +1881,7 @@ function drawPause(){
 }
 
 function drawSelect(){
- R(0,0,W,H,'#0d3a41');
+ R(0,0,W,H,'#1d1230');
  for(let y=0;y<H;y+=12)for(let x=(y/12%2)*12;x<W;x+=24){ctx.fillStyle='rgba(31,138,150,.25)';ctx.beginPath();ctx.moveTo(x,y+12);ctx.lineTo(x+6,y);ctx.lineTo(x+12,y+12);ctx.fill()}
  T('SCEGLI IL LOTTATORE',W/2,8,16,'#e8b330','center');
  const cw=70,gap=10,x0=(W-(ROSTER.length*cw+(ROSTER.length-1)*gap))/2,y0=184;
@@ -1859,7 +1919,7 @@ function update(){
  if(G.phase==='title')updTitle();else if(G.phase==='select')updSelect();else if(G.phase==='cards')updCards();else if(G.phase==='vs')updVs();else updFight();
 }
 let last=performance.now(),acc=0;
-function frame(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();edge.clear();acc-=1000/60}render();requestAnimationFrame(frame)}
+function frame(now){if(!document.body.classList.contains('padmode'))setMusic(musicFor(G.phase));acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();edge.clear();acc-=1000/60}render();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 /* ---------- phones as controllers ----------
    On claude.ai: the artifact's room capability (needs a claude.ai login on the phone).
@@ -1944,7 +2004,7 @@ else if(!PUBLIC&&coarse&&Math.min(screen.width,screen.height)<600){
  const ch=document.getElementById('choose');ch.hidden=false;
  ch.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ch.hidden=true;const p=+b.dataset.p;if(p)enterPad(p);else hostPads()}));
 }else hostPads();
-window.__G={G,get F(){return F},get P(){return projs},press,release,render,ol:()=>outlined(()=>{})};
+window.__G={G,MUS,get AC(){return AC},get F(){return F},get P(){return projs},press,release,render,ol:()=>outlined(()=>{})};
 }
 </script>
 </body>
