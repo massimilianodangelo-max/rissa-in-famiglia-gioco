@@ -75,9 +75,20 @@ kbd{font:12px/1 'Press Start 2P',monospace;background:#f4f1e8;color:#111;border-
 .note{font-size:14px;opacity:.75;margin:10px 0 0}
 .card.pl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-start}.card.pl h2,.card.pl .note{flex:1 1 100%;margin-bottom:0}.card.pl table{flex:1 1 200px;width:auto}
 .card figure{margin:0;text-align:center;width:148px}.card .qr{background:#fff;padding:8px;border-radius:8px;width:148px;height:148px}.card .qr canvas{width:132px!important;height:132px!important;display:block}
+.remote{flex:1 1 100%;display:grid;gap:8px}.remote button{font:10px/1.4 'Press Start 2P',monospace;background:var(--mus);color:#111;border:0;border-radius:10px;padding:12px}.remote input{font:13px Rubik,monospace;background:#1a1030;color:var(--ink);border:1px solid #ffffff30;border-radius:8px;padding:8px;width:100%}.remote .note{margin:0}
 .card figcaption{font:9px/1.6 'Press Start 2P',monospace;margin-top:6px}.on-ok{color:#7fe08a}
 @media(max-width:520px){.card figure{margin:0 auto}}
-#padui{display:none}
+#padui{display:none}#padvid,#padhint{display:none}
+body.padmode.vid #padvid{display:block;position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:0}
+body.padmode.vid #padui{z-index:1;background:transparent}
+body.padmode.vid #padui button{opacity:.72;background-color:rgba(24,26,34,.55)}body.padmode.vid #padui button.on{opacity:1}
+body.padmode.vid .phead{background:rgba(0,0,0,.55);border-radius:10px;padding:6px 10px}
+body.padmode.vid.muted #padhint{display:block;position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;font:9px 'Press Start 2P',monospace;color:#111;background:var(--mus);padding:8px 10px;border-radius:8px;white-space:nowrap}
+/* a remote player on a computer: just the game, played with the keyboard */
+body.padmode.desk #padui .dpad,body.padmode.desk #padui .acts,body.padmode.desk #padui .okb,body.padmode.desk #padui .pab{display:none}
+body.padmode.desk #padui{grid-template-areas:'top top top';align-items:end}
+body.padmode.desk .phead{opacity:.45;transition:opacity .4s}body.padmode.desk .phead:hover{opacity:1}body.padmode.desk.muted .phead{margin-bottom:44px}
+body.padmode.desk .phead small.keys{display:block;color:#cfe9ec}
 body.padmode>main,body.padmode>.help{display:none}
 body.padmode{overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#14161b}
 body.padmode #padui{display:grid;position:fixed;inset:0;grid-template-columns:auto 1fr auto;grid-template-rows:auto 1fr;grid-template-areas:'top top top' 'dpad . acts';align-items:center;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:8px 14px}
@@ -112,40 +123,40 @@ html.padmode,body.padmode{touch-action:none;overscroll-behavior:none;-webkit-tou
   <div id="touch">
    <button class="t-ok" data-k="Enter">OK</button><button class="t-pa" data-k="Escape">PAUSA</button><button class="t-me" data-k="Menu">MENU</button>
    <div class="pad">
-    <span></span><button data-k="KeyW">▲</button><span></span>
-    <button data-k="KeyA">◀</button><span></span><button data-k="KeyD">▶</button>
-    <span></span><button data-k="KeyS">▼</button><span></span>
+    <span></span><button data-k="ArrowUp">▲</button><span></span>
+    <button data-k="ArrowLeft">◀</button><span></span><button data-k="ArrowRight">▶</button>
+    <span></span><button data-k="ArrowDown">▼</button><span></span>
    </div>
    <div class="btns">
-    <button data-k="KeyF" class="b-pu">PUGNO</button><button data-k="KeyG" class="b-ca">CALCIO</button><span></span>
-    <button data-k="KeyH" class="b-s1">SPECIAL 1</button><button data-k="KeyR" class="b-s2">SPECIAL 2</button><button data-k="KeyT" class="b-su">SUPER</button>
+    <button data-k="KeyA" class="b-pu">PUGNO</button><button data-k="KeyS" class="b-ca">CALCIO</button><span></span>
+    <button data-k="KeyD" class="b-s1">SPECIAL 1</button><button data-k="KeyF" class="b-s2">SPECIAL 2</button><button data-k="KeyG" class="b-su">SUPER</button>
    </div>
   </div>
  </div></div>
 </main>
 <section class="help">
  <div class="card pl"><h2>Giocatore 1</h2><table>
-  <tr><td>Moversi / zompà / abbassasse</td><td><kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd></td></tr>
-  <tr><td>Pugno · Calcio</td><td><kbd>F</kbd> <kbd>G</kbd></td></tr>
-  <tr><td>Speciale 1 · Speciale 2</td><td><kbd>H</kbd> <kbd>R</kbd></td></tr>
-  <tr><td>Super (barra piena)</td><td><kbd>T</kbd></td></tr>
+  <tr><td>Moversi / zompà / abbassasse</td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td></tr>
+  <tr><td>Pugno · Calcio</td><td><kbd>A</kbd> <kbd>S</kbd></td></tr>
+  <tr><td>Speciale 1 · Speciale 2</td><td><kbd>D</kbd> <kbd>F</kbd></td></tr>
+  <tr><td>Super (barra piena)</td><td><kbd>G</kbd></td></tr>
  </table><figure><div class="qr" id="qr1"></div><figcaption id="st1">TELEFONO G1</figcaption></figure>
  <p class="note clnote">Inquadra er codice cor telefono, scegli “Controller der Giocatore 1” e tiello de traverso.</p><p class="note pubnote" hidden>Inquadra er codice cor telefono e tiello de traverso: diventa er controller der Giocatore 1. Nun serve nessun account.</p></div>
  <div class="card pl"><h2>Giocatore 2</h2><table>
-  <tr><td>Moversi / zompà / abbassasse</td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td></tr>
-  <tr><td>Pugno · Calcio</td><td><kbd>K</kbd> <kbd>L</kbd> o <kbd>Num1</kbd> <kbd>Num2</kbd></td></tr>
-  <tr><td>Speciale 1 · Speciale 2</td><td><kbd>I</kbd> <kbd>O</kbd> o <kbd>Num3</kbd> <kbd>Num4</kbd></td></tr>
-  <tr><td>Super (barra piena)</td><td><kbd>P</kbd> o <kbd>Num5</kbd></td></tr>
+  <tr><td>Tastiera</td><td>nessuna: er Giocatore 2 gioca cor telefono o da 'n antro computer</td></tr>
+  <tr><td>Ner salotto</td><td>inquadra er codice: er telefono diventa er controller</td></tr>
+  <tr><td>Da lontano</td><td>manda er link: vede er gioco in diretta e mena da casa sua</td></tr>
  </table><figure><div class="qr" id="qr2"></div><figcaption id="st2">TELEFONO G2</figcaption></figure>
- <p class="note clnote">Inquadra er codice cor telefono, scegli “Controller der Giocatore 2” e tiello de traverso.</p><p class="note pubnote" hidden>Inquadra er codice cor telefono e tiello de traverso: diventa er controller der Giocatore 2. Nun serve nessun account.</p></div>
+ <p class="note clnote">Inquadra er codice cor telefono, scegli “Controller der Giocatore 2” e tiello de traverso.</p><p class="note pubnote" hidden>Inquadra er codice cor telefono e tiello de traverso: diventa er controller der Giocatore 2. Nun serve nessun account.</p>
+ <div class="remote pubnote" hidden><button type="button" id="shareRemote">MANDA ER LINK A CHI STA LONTANO</button><input id="remoteUrl" readonly aria-label="Link pe' gioca' da lontano"><p class="note">Chi apre 'sto link (telefono o computer) vede la partita in diretta e mena come Giocatore 2. Da computer usa le frecce e A S D F G.</p></div></div>
  <div class="card"><h2>Come se gioca</h2><table>
   <tr><td>Parà</td><td>tieni pigiato <b>indietro</b>; abbassato pari pure i colpi bassi</td></tr>
   <tr><td>Menu</td><td><kbd>Invio</kbd> conferma · <kbd>Esc</kbd> fermi tutti (e te fa vedé le mosse)</td></tr>
   <tr><td>Arena</td><td>quanno scegli chi mena, <kbd>↑</kbd> te porta all'arena, <kbd>←</kbd> <kbd>→</kbd> la cambiano, <kbd>Invio</kbd> e se mena; de base se mena a casa dell'antro</td></tr>
-  <tr><td>Chi so' questi?</td><td>dar menu principale: <kbd>A</kbd> <kbd>D</kbd> sfojano, <kbd>C</kbd> te fa vedé er vestito de ricambio</td></tr>
+  <tr><td>Chi so' questi?</td><td>dar menu principale: <kbd>←</kbd> <kbd>→</kbd> sfojano, <kbd>C</kbd> te fa vedé er vestito de ricambio</td></tr>
   <tr><td>Musica</td><td><kbd>M</kbd> accenne / spegne</td></tr>
   <tr class="clnote"><td>Telefoni</td><td>er codice s'apre ner browser (Safari o Chrome): devi esse' entrato in claude.ai co' 'n account che vede er gioco</td></tr><tr class="pubnote" hidden><td>Telefoni</td><td>telefono e computer attaccati a internet; er codice de ogni giocatore apre er controller suo</td></tr>
- </table><p class="note">Clicca sullo schermo der gioco prima de usà la tastiera. Da solo contro er PC vanno bene tutti e due i set de tasti.</p></div>
+ </table><p class="note">Clicca sullo schermo der gioco prima de usà la tastiera. In du', er Giocatore 2 se collega cor telefono o cor link.</p></div>
  <div class="card"><h2>Max · Er Manager in ciabatte</h2><p class="note" style="margin:0 0 8px">Nun stacca manco morto: risponne all'email pure mentre le pija. Arena: la sala da magnà.</p><table>
   <tr><td>Speciale 1</td><td>Lancio de iPhone</td></tr>
   <tr><td>Speciale 2</td><td>Portatilata (scatto in avanti, te butta giù)</td></tr>
@@ -184,13 +195,15 @@ html.padmode,body.padmode{touch-action:none;overscroll-behavior:none;-webkit-tou
   <tr><td>Fiacco</td><td>cammina piano; si resta fermo se mette a giocà e la barra super se ricarica da sola</td></tr>
  </table></div>
 </section>
+<video id="padvid" playsinline autoplay muted></video>
+<div id="padhint">TOCCA PE' SENTI' L'AUDIO</div>
 <div id="padui">
  <div class="dpad">
   <span></span><button data-b="2" aria-label="Su">▲</button><span></span>
   <button data-b="0" aria-label="Sinistra">◀</button><span></span><button data-b="1" aria-label="Destra">▶</button>
   <span></span><button data-b="3" aria-label="Giù">▼</button><span></span>
  </div>
- <div class="ptop"><button data-b="9" class="okb">OK</button><div class="phead"><b id="padTitle">GIOCATORE 1</b><small id="padState">Me sto a collegà…</small></div><button data-b="10" class="pab">PAUSA</button></div>
+ <div class="ptop"><button data-b="9" class="okb">OK</button><div class="phead"><b id="padTitle">GIOCATORE 1</b><small id="padState">Me sto a collegà…</small><small class="keys" hidden>FRECCE · A S D F G · INVIO · ESC</small></div><button data-b="10" class="pab">PAUSA</button></div>
  <div class="acts">
   <button data-b="4" class="b-pu">PUGNO</button><button data-b="5" class="b-ca">CALCIO</button><span></span>
   <button data-b="6" class="b-s1">SPECIAL<br>1</button><button data-b="7" class="b-s2">SPECIAL<br>2</button><button data-b="8" class="b-su">SUPER</button>
@@ -216,8 +229,10 @@ if(coarse)document.documentElement.classList.add('coarse');
 /* ---------- input ---------- */
 const held=new Set(),edge=new Set();
 const KEYS={
- p1:{l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],lp:['KeyF'],hk:['KeyG'],s1:['KeyH'],s2:['KeyR'],su:['KeyT']},
- p2:{l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],lp:['KeyK','Numpad1'],hk:['KeyL','Numpad2'],s1:['KeyI','Numpad3'],s2:['KeyO','Numpad4'],su:['KeyP','Numpad5']}
+ // player 1: arrows to move, A S D F G to fight
+ p1:{l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],lp:['KeyA'],hk:['KeyS'],s1:['KeyD'],s2:['KeyF'],su:['KeyG']},
+ // player 2 has no keys: only a phone (or a remote browser) through the link, which presses these virtual codes
+ p2:{l:['p2l'],r:['p2r'],u:['p2u'],d:['p2d'],lp:['p2lp'],hk:['p2hk'],s1:['p2s1'],s2:['p2s2'],su:['p2su']}
 };
 const press=c=>{if(!held.has(c))edge.add(c);held.add(c);audioInit()};
 const release=c=>held.delete(c);
@@ -260,13 +275,15 @@ document.querySelectorAll('#touch button').forEach(b=>{
 });
 function readPad(...ps){const h={},pr={};for(const k in KEYS.p1){h[k]=ps.some(p=>KEYS[p][k].some(c=>held.has(c)));pr[k]=ps.some(p=>KEYS[p][k].some(c=>edge.has(c)))}return{h,pr}}
 const hit=(...c)=>c.some(x=>edge.has(x));
-const OK=['Enter','Space','KeyF','KeyK','Numpad1','NumpadEnter'];
+const OK=['Enter','Space','NumpadEnter','KeyA','p2ok','p2lp'];
 
 /* ---------- audio ---------- */
 let AC=null,muted=false;
 function audioInit(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
-function tone(f,d,type='square',v=.07,slide=0,delay=0){if(!AC||muted)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03)}
-function noise(d,v=.15,hp=800){if(!AC||muted)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=AC.createGain();g.gain.value=v;s.connect(f).connect(g).connect(AC.destination);s.start()}
+function aOut(){if(!AC.__m){const m=AC.createGain();m.connect(AC.destination);AC.__m=m}return AC.__m}
+function audioStream(){try{const d=AC.createMediaStreamDestination();aOut().connect(d);return d.stream}catch(e){return null}}
+function tone(f,d,type='square',v=.07,slide=0,delay=0){if(!AC||muted)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(aOut());o.start(t);o.stop(t+d+.03)}
+function noise(d,v=.15,hp=800){if(!AC||muted)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=AC.createGain();g.gain.value=v;s.connect(f).connect(g).connect(aOut());s.start()}
 /* ---------- music: original chiptune loops, sequenced with Web Audio ---------- */
 const MUS={cur:null,step:0,next:0,out:null,nb:null};
 const mf=m=>440*2**((m-69)/12);
@@ -322,7 +339,7 @@ const TRACKS={
    {type:'sawtooth',vol:.04,cut:800,ev:{0:[48,12],12:[44,4],16:[46,8],24:[48,16]}}],
    drums:{k:[0,12,16,24],s:[24],h:[]}}
 };
-function musicOut(){if(!MUS.out){MUS.out=AC.createGain();MUS.out.gain.value=muted?0:.9;MUS.out.connect(AC.destination);
+function musicOut(){if(!MUS.out){MUS.out=AC.createGain();MUS.out.gain.value=muted?0:.9;MUS.out.connect(aOut());
   const n=AC.sampleRate*.4|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;MUS.nb=b}return MUS.out}
 function mVoice(type,m,t,d,vol,cut){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(mf(m),t);
  let node=o;if(cut){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;o.connect(f);node=f}
@@ -664,7 +681,7 @@ function newRound(){
 }
 function updFight(){
  if(G.phase==='fight'&&hit('Escape')){G.paused=!G.paused;SFX.sel()}
- if(G.paused){if(hit('KeyQ'))toTitle();if(hit('Enter'))G.paused=false;return}
+ if(G.paused){if(hit('KeyQ'))toTitle();if(hit('Enter','p2ok'))G.paused=false;return}
  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.t--}parts=parts.filter(p=>p.t>0);
  for(const t of texts){t.y-=.5;t.t--}texts=texts.filter(t=>t.t>0);
  if(G.shake>0)G.shake--;
@@ -719,15 +736,15 @@ function updSelect(){
  const both=()=>G.done[0]&&G.done[1];
  if(G.selRow===0){
   if(hit('Escape')){if(G.done[0]||G.done[1]){G.done=[false,false];SFX.sel()}else toTitle();return}
-  if(G.mode===1){mv(0,['KeyA','ArrowLeft'],['KeyD','ArrowRight']);if(hit(...OK)&&conf(0)){cpu();G.selRow=1}}
-  else{mv(0,['KeyA'],['KeyD']);mv(1,['ArrowLeft'],['ArrowRight']);if(hit('KeyF','Space'))conf(0);if(hit('KeyK','Numpad1','NumpadEnter'))conf(1);
-   if(hit('Enter')){conf(0);conf(1)}if(both())G.selRow=1}
-  if(hit('KeyW','ArrowUp')){G.selRow=1;SFX.sel()}
+  if(G.mode===1){mv(0,['ArrowLeft','p2l'],['ArrowRight','p2r']);if(hit(...OK)&&conf(0)){cpu();G.selRow=1}}
+  else{mv(0,['ArrowLeft'],['ArrowRight']);mv(1,['p2l'],['p2r']);if(hit('Enter','Space','NumpadEnter','KeyA'))conf(0);if(hit('p2ok','p2lp'))conf(1);
+   if(both())G.selRow=1}
+  if(hit('ArrowUp','p2u')){G.selRow=1;SFX.sel()}
  }else{
   const n=STAGE_IDS.length+1;
-  if(hit('KeyA','ArrowLeft')){G.arena=(G.arena+n-1)%n;SFX.sel()}
-  if(hit('KeyD','ArrowRight')){G.arena=(G.arena+1)%n;SFX.sel()}
-  if(hit('KeyS','ArrowDown','Escape')){G.selRow=0;G.done=[false,false];SFX.sel();return}
+  if(hit('ArrowLeft','p2l')){G.arena=(G.arena+n-1)%n;SFX.sel()}
+  if(hit('ArrowRight','p2r')){G.arena=(G.arena+1)%n;SFX.sel()}
+  if(hit('ArrowDown','p2d','Escape')){G.selRow=0;G.done=[false,false];SFX.sel();return}
   if(hit(...OK)){
    if(G.mode===1){if(!conf(0))return;cpu()}else if(!both()){SFX.no();flashMsg('PRIMA SCEGLIETE CHI MENA!');G.selRow=0;return}
    SFX.ok();G.go=true;G.selT=0}
@@ -3625,9 +3642,9 @@ function drawCards(){
  R(0,244,112,26,'rgba(10,4,18,.7)');T('↑↓ O C: CAMBIA VESTITO',56,249,5,'#e6dcf5','center',null);T('ESC: TORNA AR MENU',56,259,5,'#e6dcf5','center',null);
 }
 function updCards(){
- if(hit('KeyA','ArrowLeft')){G.card=(G.card+ROSTER.length-1)%ROSTER.length;G.cardAlt=false;SFX.sel()}
- if(hit('KeyD','ArrowRight')){G.card=(G.card+1)%ROSTER.length;G.cardAlt=false;SFX.sel()}
- if(hit('KeyC','KeyW','ArrowUp','KeyS','ArrowDown')){G.cardAlt=!G.cardAlt;SFX.sel()}
+ if(hit('ArrowLeft','p2l')){G.card=(G.card+ROSTER.length-1)%ROSTER.length;G.cardAlt=false;SFX.sel()}
+ if(hit('ArrowRight','p2r')){G.card=(G.card+1)%ROSTER.length;G.cardAlt=false;SFX.sel()}
+ if(hit('KeyC','ArrowUp','ArrowDown','p2u','p2d')){G.cardAlt=!G.cardAlt;SFX.sel()}
  if(hit('Escape','Enter','Space')){toTitle();SFX.ok()}
 }
 /* ---------- title ---------- */
@@ -3838,8 +3855,8 @@ function drawTitle(){
  T(!AC||AC.state!=='running'?'PIGIA \'N TASTO PE\' LA MUSICA':muted?'M: MUSICA SPENTA':'M: MUSICA ACCESA',W-6,6,6,'#cfd8e3','right');
 }
 function updTitle(){
- if(hit('KeyW','ArrowUp')){G.menu=(G.menu+MENU.length-1)%MENU.length;SFX.sel()}
- if(hit('KeyS','ArrowDown')){G.menu=(G.menu+1)%MENU.length;SFX.sel()}
+ if(hit('ArrowUp','p2u')){G.menu=(G.menu+MENU.length-1)%MENU.length;SFX.sel()}
+ if(hit('ArrowDown','p2d')){G.menu=(G.menu+1)%MENU.length;SFX.sel()}
  if(hit('KeyI'))introKey();
  if(G.iCnt&&G.tick-G.iT>26){const n=G.iCnt;G.iCnt=0;if(n>=3)startCrawl();else startFilm();return}
  if(hit(...OK)){SFX.ok();if(G.menu===2){G.phase='cards';G.card=G.card||0;G.cardAlt=false}else{G.mode=G.menu+1;toSelect()}}
@@ -3868,7 +3885,7 @@ function drawPause(){
  R(0,0,W,H,'rgba(0,0,0,.72)');center('FERMI TUTTI!',30,24,'#e8b330');
  const col=(f,x,keys,lab)=>{R(x,70,200,112,'rgba(20,40,46,.9)');R(x,70,200,2,'#e8b330');T(lab+' · '+f.def.name,x+8,78,8,'#fff',null);
   const m=f.def.moves;[[keys[0],'PUGNO / CALCIO'],[keys[1],m.s1.name],[keys[2],m.s2.name],[keys[3],m.su.name+' (BARRA PIENA)']].forEach(([k,n],i)=>{R(x+8,96+i*20,36,13,'#f4f1e8');T(k,x+26,99+i*20,6,'#111','center',null);wrapT(n,x+50,99+i*20,144,6,'#fff',8)})};
- if(F[1].cpu){col(F[0],140,['F · G','H','R','T'],'G1')}else{col(F[0],30,['F · G','H','R','T'],'G1');col(F[1],250,['K · L','I','O','P'],'G2')}
+ const k1=coarse?['PU · CA','SP 1','SP 2','SUPER']:['A · S','D','F','G'];if(F[1].cpu){col(F[0],140,k1,'G1')}else{col(F[0],30,k1,'G1');col(F[1],250,['PU · CA','SP 1','SP 2','SUPER'],'G2')}
  center('INDIETRO = PARI  ·  GIÙ = T\'ABBASSI',192,6,'#cfe9ec');
  center(coarse?'OK: SE RIPIJA':'INVIO: SE RIPIJA',212,8,'#fff');center(coarse?'MENU: TORNA AR MENU':'Q: TORNA AR MENU',228,8,'#fff');
 }
@@ -3903,7 +3920,7 @@ function drawSelect(){
  if(on&&!(G.go&&G.tick%8<4)){ctx.strokeStyle=G.go?'#fff':'#e8b330';ctx.lineWidth=2;ctx.strokeRect(139,128,202,34)}
  T(G.arena?'ARENA':'ARENA: A CASA DELL\'ANTRO',W/2,134,5,on?'#ffd04a':'#7fd7ff','center',null);
  const ar=on&&G.tick%40<28;T((ar?'◀ ':'  ')+STAGES[aid].name+(ar?' ▶':'  '),W/2,146,6,on?'#fff':'#cfd8e3','center',null);
- T(G.selRow===1?'◀▶ CAMBIA ARENA · ↓ TORNA AI LOTTATORI · INVIO SE MENA!':G.mode===1?'◀▶ LOTTATORE · ↑ ARENA · INVIO SCEGLI':'P1: A/D + F · P2: ◀▶ + K · ↑ ARENA',W/2,164,5,'#cfe9ec','center');
+ T(G.selRow===1?'◀▶ CAMBIA ARENA · ↓ TORNA AI LOTTATORI · INVIO SE MENA!':G.mode===1?'◀▶ LOTTATORE · ↑ ARENA · INVIO SCEGLI':(padOn[1]?'G1: ◀▶ + INVIO · G2: COR TELEFONO · ↑ ARENA':'G2 NUN C\'E\': COLLEGA \'N TELEFONO (CODICE SOTTO ER GIOCO)'),W/2,164,5,'#cfe9ec','center');
 }
 
 function render(){
@@ -3930,18 +3947,21 @@ const PUBLIC=!window.claude;
 const QS=new URLSearchParams(location.search);
 const PCFG=QS.get('ph')?{host:QS.get('ph'),port:+QS.get('pp')||9000,path:'/',secure:false}:{};
 const PAD_URL='https://claude.ai/artifact/X8r4mc7XMKKMA1TP6cfMMz#no_universal_links';
-const PADMAP=p=>{const k=KEYS[p?'p2':'p1'];return[k.l[0],k.r[0],k.u[0],k.d[0],k.lp[0],k.hk[0],k.s1[0],k.s2[0],k.su[0],p?'KeyK':'Enter','Escape']};
+const PADMAP=p=>{const k=KEYS[p?'p2':'p1'];return[k.l[0],k.r[0],k.u[0],k.d[0],k.lp[0],k.hk[0],k.s1[0],k.s2[0],k.su[0],p?'p2ok':'Enter','Escape']};
+const padOn=[false,false];
 const padIn=[{b:0},{b:0}];
+// the controller page wants to see the game when it is far away (link with v=1) or on a computer
+const WANTV=PUBLIC&&(QS.get('v')==='1'||!coarse)?1:0;
 function applyPad(p,bits){const m=PADMAP(p),old=padIn[p].b;for(let i=0;i<m.length;i++){const was=old>>i&1,now=bits>>i&1;if(now&&!was)press(m[i]);if(!now&&was)release(m[i])}padIn[p].b=bits}
 const hashPad=/^#pad[12]$/.test(location.hash)?+location.hash.slice(4):0;
 const qsPad=PUBLIC&&/^[12]$/.test(QS.get('pad')||'')&&QS.get('room')?+QS.get('pad'):0;
 let roomP=null;const getRoom=()=>roomP||(roomP=(async()=>{try{return window.claude?await window.claude.use('room'):null}catch(e){return null}})());
 let peerLib=null;const loadPeer=()=>peerLib||(peerLib=new Promise((ok,ko)=>{if(window.Peer)return ok(window.Peer);const s=document.createElement('script');s.src='peerjs.min.js';s.onload=()=>ok(window.Peer);s.onerror=ko;document.head.appendChild(s)}));
-function setStatus(p,on){const el=document.getElementById('st'+(p+1));if(!el)return;el.textContent='TELEFONO G'+(p+1)+(on?' · COLLEGATO':'');el.classList.toggle('on-ok',on)}
+function setStatus(p,on){padOn[p]=!!on;const el=document.getElementById('st'+(p+1));if(!el)return;el.textContent='TELEFONO G'+(p+1)+(on?' · COLLEGATO':'');el.classList.toggle('on-ok',on)}
 function drawQR(p,url){const box=document.getElementById('qr'+p);if(!box)return;box.textContent='';try{const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas'),u=Math.max(2,Math.floor(264/n));c.width=c.height=u*n;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';
  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(k*u,r*u,u,u);c.setAttribute('aria-label','Codice QR giocatore '+p);c.dataset.url=url;box.appendChild(c)}catch(e){}}
 // phone side: a link that sends the pressed buttons to the game
-async function padLink(p,st){
+async function padLink(p,st,onStream){
  if(!PUBLIC){const room=await getRoom();let last=0;
   st(room?'Collegato':'Nun so\' collegato');
   if(room)room.onConnection(c=>st(c?'Collegato':'Me sto a collegà…'),()=>st('Nun so\' collegato'));
@@ -3950,14 +3970,15 @@ async function padLink(p,st){
  const again=()=>{clearTimeout(retry);retry=setTimeout(connect,1500)};
  const connect=()=>{if(!peer||peer.destroyed)return;if(peer.disconnected){try{peer.reconnect()}catch(e){}return again()}
   st('Me sto a collegà…');conn=peer.connect(room,{reliable:true});
-  conn.on('open',()=>{ok=true;st('Collegato');conn.send({p,b:last})});
+  conn.on('open',()=>{ok=true;st('Collegato');conn.send({p,b:last,v:WANTV})});
   conn.on('close',()=>{ok=false;st('Riprovo…');again()});conn.on('error',()=>{ok=false;again()})};
  try{const Peer=await loadPeer();peer=new Peer(PCFG);
   peer.on('open',connect);
+  peer.on('call',call=>{try{call.answer()}catch(e){}call.on('stream',s=>onStream&&onStream(s))});
   peer.on('error',e=>{ok=false;st(e&&e.type==='peer-unavailable'?'Er gioco nun se trova':'Riprovo…');again()});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})}catch(e){st('Nun so\' collegato')}
- setInterval(()=>{if(ok&&conn)try{conn.send({p,b:last})}catch(e){}},1000);
- return{send:b=>{last=b;if(ok&&conn)try{conn.send({p,b})}catch(e){}}};
+ setInterval(()=>{if(ok&&conn)try{conn.send({p,b:last,v:WANTV})}catch(e){}},1000);
+ return{send:b=>{last=b;if(ok&&conn)try{conn.send({p,b,v:WANTV})}catch(e){}}};
 }
 async function enterPad(padMode){
  document.body.classList.add('padmode');document.documentElement.classList.add('padmode');
@@ -3967,7 +3988,16 @@ async function enterPad(padMode){
   window.addEventListener('scroll',()=>window.scrollTo(0,0))}
  document.getElementById('padTitle').textContent='GIOCATORE '+padMode;
  const st=document.getElementById('padState');let bits=0;
- const link=await padLink(padMode,s=>{st.textContent=s;st.classList.toggle('ok',s==='Collegato')});const send=()=>link.send(bits);send();
+ const vid=document.getElementById('padvid');
+ if(WANTV){document.body.classList.add('vid','muted');if(!coarse){document.body.classList.add('desk');document.querySelector('.phead .keys').hidden=false}}
+ const unmute=()=>{if(!vid.srcObject)return;vid.muted=false;vid.play().catch(()=>{});document.body.classList.remove('muted')};
+ ['pointerdown','keydown'].forEach(t=>document.addEventListener(t,unmute,true));
+ const link=await padLink(padMode,s=>{st.textContent=s;st.classList.toggle('ok',s==='Collegato')},stream=>{vid.srcObject=stream;vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})})});const send=()=>link.send(bits);send();
+ // on a computer the remote player uses the keyboard: arrows, A S D F G, Enter, Esc
+ const KB={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3,KeyA:4,KeyS:5,KeyD:6,KeyF:7,KeyG:8,Enter:9,Space:9,Escape:10};
+ addEventListener('keydown',e=>{const i=KB[e.code];if(i==null)return;e.preventDefault();e.stopImmediatePropagation();if(!(bits>>i&1)){bits|=1<<i;send()}},true);
+ addEventListener('keyup',e=>{const i=KB[e.code];if(i==null)return;e.stopImmediatePropagation();bits&=~(1<<i);send()},true);
+ addEventListener('blur',()=>{if(bits){bits=0;send()}});
  document.querySelectorAll('#padui button').forEach(b=>{const i=+b.dataset.b;
   const dn=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');bits|=1<<i;send();try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}};
   const up=()=>{if(!(bits>>i&1))return;b.classList.remove('on');bits&=~(1<<i);send()};
@@ -3975,6 +4005,9 @@ async function enterPad(padMode){
  document.addEventListener('contextmenu',e=>e.preventDefault());
 }
 // game side
+let liveS=null;
+function liveStream(){if(liveS)return liveS;const v=cv.captureStream?cv.captureStream(30):null;const tr=v?v.getVideoTracks():[];
+ if(AC){const a=audioStream();if(a)tr.push(...a.getAudioTracks())}liveS=new MediaStream(tr);return liveS}
 async function hostPads(){
  if(!PUBLIC){for(const p of[1,2])drawQR(p,PAD_URL);
   const room=await getRoom();if(!room)return;
@@ -3993,12 +4026,18 @@ async function hostPads(){
   const peer=new Peer(id,PCFG);
   peer.on('connection',conn=>{
    conn.on('data',d=>{if(!d||(d.p!==1&&d.p!==2))return;const p=d.p-1;if(slot[p]&&slot[p]!==conn)try{slot[p].close()}catch(e){}
-    slot[p]=conn;conn.pp=p;seen[p]=performance.now();applyPad(p,(d.b|0)&2047);setStatus(p,true)});
-   conn.on('close',()=>{const p=conn.pp;if(p!=null&&slot[p]===conn){slot[p]=null;applyPad(p,0);setStatus(p,false)}})});
+    slot[p]=conn;conn.pp=p;seen[p]=performance.now();applyPad(p,(d.b|0)&2047);setStatus(p,true);
+    if(d.v&&!conn.media){try{conn.media=peer.call(conn.peer,liveStream())}catch(e){conn.media=null}}});
+   conn.on('close',()=>{try{conn.media&&conn.media.close()}catch(e){}const p=conn.pp;if(p!=null&&slot[p]===conn){slot[p]=null;applyPad(p,0);setStatus(p,false)}})});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   peer.on('error',e=>{if(e&&e.type==='unavailable-id'){peer.destroy();id='rif-'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('rif-room',id)}catch(_){}start()}});
   window.__peer=peer};
  start();
+ // the link for a player far away: the controller with the live game behind it
+ const box=document.querySelector('.remote');if(box){const url=()=>base+'?pad=2&room='+id+'&v=1'+extra,inp=document.getElementById('remoteUrl'),btn=document.getElementById('shareRemote');
+  inp.value=url();setInterval(()=>{if(inp.value!==url())inp.value=url()},2000);inp.addEventListener('focus',()=>inp.select());
+  btn.addEventListener('click',async()=>{const u=url();try{if(navigator.share){await navigator.share({title:'Rissa in Famiglia',text:'Vie\' a mena\' co\' me!',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+   try{await navigator.clipboard.writeText(u);btn.textContent='LINK COPIATO!'}catch(e){inp.focus();inp.select();btn.textContent='COPIALO DA QUA SOTTO'}setTimeout(()=>btn.textContent='MANDA ER LINK A CHI STA LONTANO',2500)})}
 }
 if(hashPad)enterPad(hashPad);
 else if(qsPad)enterPad(qsPad);
