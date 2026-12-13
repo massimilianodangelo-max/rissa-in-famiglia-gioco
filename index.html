@@ -302,7 +302,7 @@ const SFX={
 const MAX={
  id:'max',name:'MAX',title:'ER MANAGER IN CIABATTE',stats:'SEMPRE IN CALL',h:1.90,hb:{w:26,h:114,ch:74},altName:'LOOK DER WEEKEND',
  look:{skin:'#efbfa5',skinS:'#d39a80',hair:'#b7b7b1',hairD:'#86867f',hairL:'#e6e6e0',brow:'#7a7064',eye:'#7fa3b8',
-  jacket:'#22305a',jacketD:'#151d3a',jacketL:'#3a4d84',shirt:'#f4f4f0',tie:'#5b1730',tieDot:'#e0574f',pants:'#1d2645',pantsD:'#111831',shoe:'#3b2116',slipper:'#6a2c34',slipperL:'#8e4048',sock:'#1a1f30',pods:true},
+  jacket:'#22305a',jacketD:'#151d3a',jacketL:'#3a4d84',shirt:'#f4f4f0',tie:'#5b1730',tieDot:'#e0574f',pants:'#1d2645',pantsD:'#111831',shoe:'#3b2116',slipper:'#6a2c34',slipperL:'#8e4048',sock:'#1a1f30',bermuda:true,pods:true},
  alt:{jacket:'#8b7156',jacketD:'#5f4b38',jacketL:'#ad9071',shirt:'#a9c0e0',tie:null,pants:'#1b2238',pantsD:'#0f1427'},
  walk:1.6,back:1.25,jump:6.4,
  moves:{
@@ -882,8 +882,15 @@ function drawFighter(f){
   drawHead(L,G.tick%180<6&&f.state!=='down');ctx.restore();
   carm(tp(7,-30),p.uaF,p.faF,L.jacket,L.jacketD,p.item);
  }else{
- const leg=(x,a1,a2,c,cd)=>{const k=segS(x,hy,a1,25,10,c,cd),a=segS(k[0],k[1],a2,24,9,c,cd);
-  ctx.save();ctx.translate(k[0],k[1]);ctx.rotate(-a1*D);Ln([[1.4,-20],[1.4,-2]],'rgba(255,255,255,.09)',.5);ctx.restore();
+ const leg=(x,a1,a2,c,cd)=>{let k,a;
+  if(L.bermuda){ // smart-working bermuda: shorts stop just above the knee, bare hairy shins below
+   const sk=x<0?L.skinS:L.skin,sd=x<0?'rgba(0,0,0,.22)':L.skinS;
+   k=segS(x,hy,a1,25,8.6,sk,sd);a=segS(k[0],k[1],a2,24,7.8,sk,sd);
+   ctx.save();ctx.translate(k[0],k[1]);ctx.rotate(-a2*D);for(let i=0;i<7;i++){const yy=3+i*2.8,xx=-2.6+(i*5)%6;Ln([[xx,yy],[xx+.9,yy+1.2]],'#5a4a40',.32)}ctx.restore();
+   ctx.save();ctx.translate(x,hy);ctx.rotate(-a1*D);for(let i=0;i<3;i++)Ln([[-2.4+i*2.2,19.4],[-1.8+i*2.2,20.8]],'#5a4a40',.3);ctx.restore();
+   segS(x,hy,a1,19,12,c,cd);ctx.save();ctx.translate(x,hy);ctx.rotate(-a1*D);R(-6,18.6,12,1.8,cd);Ln([[-6,19.2],[6,19.2]],'rgba(255,255,255,.12)',.4);ctx.restore();
+  }else{k=segS(x,hy,a1,25,10,c,cd);a=segS(k[0],k[1],a2,24,9,c,cd);
+  ctx.save();ctx.translate(k[0],k[1]);ctx.rotate(-a1*D);Ln([[1.4,-20],[1.4,-2]],'rgba(255,255,255,.09)',.5);ctx.restore()}
   ctx.save();ctx.translate(a[0],a[1]);ctx.rotate(-a2*D);
   if(L.slipper){ // felt house slippers: sock at the heel, soft upper on the toes, thin cream sole
    poly([[-4.4,-1.8],[2,-2.2],[2,2.6],[-4.4,2.6]],L.sock);poly([[.6,-2.6],[5,-2.8],[8.8,-1],[10.4,1.4],[10.4,2.6],[.6,2.6]],L.slipper);
