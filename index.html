@@ -19,7 +19,6 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
 .cab{background:#000;display:flex;justify-content:center}
 .screen{width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9))}
-.coarse .screen{width:min(100vw,calc((100dvh - 150px)*16/9))}
 canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;outline:none;cursor:pointer}
 canvas:focus-visible{outline:2px solid var(--mus);outline-offset:-2px}
 #touch{display:none;justify-content:space-between;gap:12px;padding:12px 2px 2px;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -28,7 +27,36 @@ canvas:focus-visible{outline:2px solid var(--mus);outline-offset:-2px}
 .btns{display:grid;grid-template-columns:repeat(3,minmax(0,64px));gap:6px;align-content:center}
 #touch button{font:9px 'Press Start 2P',monospace;color:var(--ink);background:#22252c;border:2px solid #444a55;border-radius:10px;min-height:44px;touch-action:none}
 #touch button:active,#touch button.on{background:var(--mus);color:var(--blk)}
-#touch .r{background:#5b1730;border-color:#8b2a48}
+/* touch screens only (phone/tablet playing on the same screen): desktop never sees #touch */
+.coarse body{touch-action:manipulation}
+.coarse #touch{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:'ok . pa' 'pad . acts';align-items:end;gap:10px 8px;padding:10px max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));-webkit-touch-callout:none}
+.coarse #touch .t-ok{grid-area:ok;justify-self:start}.coarse #touch .t-pa{grid-area:pa;justify-self:end}
+#touch .t-ok,#touch .t-pa{min-height:38px;padding:0 14px;font-size:9px}
+.coarse .pad{grid-area:pad;--c:clamp(44px,12.5vw,72px);grid-template-columns:repeat(3,var(--c));grid-template-rows:repeat(3,var(--c));gap:5px}
+#touch .pad button{font-size:18px}
+.coarse .btns{grid-area:acts;--c:clamp(50px,15vw,80px);grid-template-columns:repeat(3,var(--c));grid-template-rows:repeat(2,var(--c));gap:7px}
+#touch .btns button{font-size:7px;line-height:1.9;padding:0 2px;border-width:3px;border-radius:16px}
+#touch .b-pu{background:#5a1c1c;border-color:#e04a3a}#touch .b-ca{background:#17305a;border-color:#3a8ae0}#touch .b-s1{background:#1a4a2a;border-color:#44c060}#touch .b-s2{background:#4a3a10;border-color:#e8b330}#touch .b-su{background:#3a1a52;border-color:#b060f0}
+#touch .b-pu.on{background:#e04a3a}#touch .b-ca.on{background:#3a8ae0}#touch .b-s1.on{background:#44c060}#touch .b-s2.on{background:#e8b330;color:#111}#touch .b-su.on{background:#b060f0}
+/* portrait: game on top, a big gamepad underneath */
+@media (orientation:portrait){.coarse .screen{width:100vw}.coarse .cab{min-height:100dvh;align-items:flex-start}.coarse #touch{padding-top:18px}}
+/* landscape: the game fills the height, controls float over the sides */
+@media (orientation:landscape){
+ .coarse .cab{position:relative;height:100dvh;overflow:hidden;align-items:flex-start}
+ .coarse .screen{width:min(100vw,calc(100dvh*16/9))}
+ .coarse #touch{position:absolute;inset:0;pointer-events:none;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ .coarse #touch>*{pointer-events:auto}.coarse #touch>.pad>span,.coarse #touch>.btns>span{pointer-events:none}
+ .coarse #touch{grid-template-rows:auto 1fr;grid-template-areas:'ok . pa' 'pad . acts'}
+ .coarse .pad{--c:clamp(44px,13vh,84px)}.coarse .btns{--c:clamp(48px,15vh,92px)}
+ #touch .t-ok,#touch .t-pa{min-height:34px;padding:0 8px;font-size:8px}
+ .coarse #touch button{opacity:.78}.coarse .pad button,.coarse #touch .t-ok,.coarse #touch .t-pa{background:rgba(24,26,34,.6);border-color:rgba(255,255,255,.4)}
+ .coarse #touch button.on{opacity:1}
+}
+/* tablets in landscape: there is room under the game, so OK and PAUSA sit side by side at the bottom */
+@media (orientation:landscape) and (max-aspect-ratio:16/10){
+ .coarse #touch{grid-template-columns:auto 1fr auto auto 1fr auto;grid-template-rows:1fr;grid-template-areas:'pad . ok pa . acts'}
+ #touch .t-ok,#touch .t-pa{justify-self:center;min-height:44px;padding:0 18px;font-size:10px}
+}
 .help{max-width:1240px;margin:0 auto;padding:22px max(4vw,14px) 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
 .card{background:var(--bg2);border-radius:12px;padding:16px 18px;border:1px solid #ffffff14}
 .card h2{font:12px/1.4 'Press Start 2P',monospace;color:var(--mus);margin:0 0 10px}
@@ -70,14 +98,15 @@ html.padmode,body.padmode{touch-action:none;overscroll-behavior:none;-webkit-tou
  <div class="bezel"><div class="screen">
   <canvas id="g" width="1440" height="810" tabindex="0" aria-label="Schermo di gioco"></canvas>
   <div id="touch">
+   <button class="t-ok" data-k="Enter">OK</button><button class="t-pa" data-k="Escape">PAUSA</button>
    <div class="pad">
     <span></span><button data-k="KeyW">▲</button><span></span>
-    <button data-k="KeyA">◀</button><button data-k="Enter">OK</button><button data-k="KeyD">▶</button>
+    <button data-k="KeyA">◀</button><span></span><button data-k="KeyD">▶</button>
     <span></span><button data-k="KeyS">▼</button><span></span>
    </div>
    <div class="btns">
-    <button data-k="KeyF">PUGNO</button><button data-k="KeyG">CALCIO</button><button data-k="KeyT" class="r">SUPER</button>
-    <button data-k="KeyH">SP 1</button><button data-k="KeyR">SP 2</button><button data-k="Escape">PAUSA</button>
+    <button data-k="KeyF" class="b-pu">PUGNO</button><button data-k="KeyG" class="b-ca">CALCIO</button><span></span>
+    <button data-k="KeyH" class="b-s1">SPECIAL 1</button><button data-k="KeyR" class="b-s2">SPECIAL 2</button><button data-k="KeyT" class="b-su">SUPER</button>
    </div>
   </div>
  </div></div>
@@ -189,7 +218,7 @@ addEventListener('blur',()=>held.clear());
 cv.addEventListener('pointerdown',e=>{cv.focus();audioInit();
  // tap on the film skips it (after the audio is awake); tap on "INTRO" in the title replays it
  const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;
- if(G.phase==='film')edge.add('Escape');else if(G.phase==='title'&&x<64&&y<22)startFilm()});
+ if(G.phase==='film')edge.add('Escape');else if(G.phase==='crawl')edge.add('Escape');else if(G.phase==='title'&&x<64&&y<22)introKey()});
 document.querySelectorAll('#touch button').forEach(b=>{
  const k=b.dataset.k,up=()=>{release(k);b.classList.remove('on')};
  b.addEventListener('pointerdown',e=>{e.preventDefault();press(k);b.classList.add('on')});
@@ -241,6 +270,17 @@ const TRACKS={
     [[null,16]],[[null,16]],[[null,8],[74,2],[76,2],[78,4]],[[75,4],[78,4],[83,8]],
     [[76,3],[79,3],[83,2],[81,4],[79,4]],[[79,3],[76,3],[72,2],[76,8]],[[78,3],[81,3],[86,2],[83,4],[81,4]],[[78,4],[75,4],[71,4],[78,4]]])}],
    drums:{k:[0,6,8,10],s:[4,12],h:[0,2,4,6,8,10,12,14],fill:{s:[120,121,122,124,125,126,127]}}}})(),
+ // easter-egg space fanfare: original, C minor, brassy and solemn
+ space:(()=>{const roots=[36,32,36,34,39,32,31,36],ch=[[60,63,67],[56,60,63],[60,63,67],[58,62,65],[63,67,70],[56,60,63],[55,59,62],[60,63,67]];
+  return{bpm:92,len:128,voices:[
+   {type:'sawtooth',vol:.05,cut:520,ev:patBars(roots,[0,null,null,null,0,null,7,null])},
+   {type:'triangle',vol:.05,chord:true,ev:padBars(ch)},
+   {type:'sawtooth',vol:.022,cut:1500,chord:true,ev:padBars(ch.map(c=>c.map(m=>m-12)))},
+   {type:'sawtooth',vol:.04,cut:2000,ev:seqBars([
+    [[67,2],[72,2],[74,2],[75,10]],[[74,4],[72,4],[70,4],[72,4]],[[67,2],[72,2],[74,2],[79,10]],[[77,4],[75,4],[74,8]],
+    [[75,6],[77,2],[79,8]],[[80,4],[79,4],[77,4],[75,4]],[[74,4],[75,4],[77,4],[74,4]],[[72,12],[67,4]]])}],
+   drums:{k:[0,8],s:[],h:[],fill:{s:[112,114,116,118,120,121,122,123,124,125,126,127]}}}})(),
+ hush:{bpm:60,len:16,voices:[],drums:{k:[],s:[],h:[]}},
  // short victory fanfare in C major, played once
  win:{bpm:132,len:48,once:true,voices:[
    {type:'square',vol:.045,cut:3000,ev:seqBars([[[72,2],[72,2],[72,2],[72,6],[68,4]],[[70,4],[72,3],[70,1],[72,8]],[[null,16]]])},
@@ -268,7 +308,7 @@ function musicTick(){
  MUS.out&&MUS.out.gain.setTargetAtTime(muted?0:(G.paused?.35:G.duck>0?.12:.9),AC.currentTime,G.duck>0?.02:.08);
  while(MUS.cur&&MUS.next<AC.currentTime+.25){musicStep(tr,MUS.step,MUS.next,spb);MUS.next+=spb;if(++MUS.step>=tr.len){if(tr.once){MUS.cur='done';break}MUS.step=0}}
 }
-function musicFor(ph){return ph==='film'?'saga':ph==='intro'||ph==='fight'||ph==='ko'?'fight':ph==='end'?'win':'title'}
+function musicFor(ph){return ph==='crawl'?(G.pt<CRAWL.LOGO?'hush':'space'):ph==='film'?'saga':ph==='intro'||ph==='fight'||ph==='ko'?'fight':ph==='end'?'win':'title'}
 function setMusic(name){if(MUS.cur===name||(name==='win'&&MUS.cur==='done'))return;if(MUS.cur==='done'&&name==='win')return;MUS.cur=name;MUS.step=0;MUS.next=0;
  if(MUS.out&&AC){const g=MUS.out.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(muted?0:.9,t+.3)}}
 if(!document.body.classList.contains('padmode'))setInterval(musicTick,40);
@@ -3616,9 +3656,73 @@ function drawLogo(y){
  ctx.save();ctx.translate(W/2,y+LOGO_H/2);ctx.scale(k,k);ctx.drawImage(sheenCv,-W/2,-LOGO_H/2,W,LOGO_H);ctx.restore();
  if(tt>=14&&tt<26){R(0,0,W,H,'rgba(255,240,200,'+((26-tt)/12*.8).toFixed(2)+')')}
 }
+/* the very last meatball on the plate, under a warm spotlight (intro prologue) */
+function drawPorpetta(t){
+ const cx=W/2,cy=226;
+ const g=ctx.createRadialGradient(cx,cy-6,4,cx,cy-6,120);g.addColorStop(0,'rgba(255,214,150,.42)');g.addColorStop(.55,'rgba(255,190,120,.12)');g.addColorStop(1,'rgba(255,190,120,0)');ctx.fillStyle=g;ctx.fillRect(cx-130,cy-130,260,200);
+ ctx.fillStyle='rgba(255,220,170,.06)';ctx.beginPath();ctx.moveTo(cx-18,0);ctx.lineTo(cx+18,0);ctx.lineTo(cx+90,cy);ctx.lineTo(cx-90,cy);ctx.fill();
+ E(cx,cy+12,66,11,'rgba(0,0,0,.45)');
+ E(cx,cy,62,15,'#d9d4cc');E(cx,cy-1,60,14,'#f6f2ea');E(cx,cy+1,44,9.5,'#e4ddd2');E(cx,cy+1.5,40,8,'#efe9df');
+ R(cx-60,cy-1,2,2,'#2c5a8a');R(cx+58,cy-1,2,2,'#2c5a8a');
+ // a smear of tomato sauce and the survivor
+ E(cx-4,cy+1,26,5.5,'#9a2418');E(cx-8,cy+.5,16,3.6,'#b8341f');E(cx+12,cy+2,6,1.6,'#b8341f');
+ const b=Math.sin(t*.05)*.3;E(cx,cy-7+b,11,9.6,'#4a2412');E(cx-.6,cy-7.6+b,10,8.6,'#6e3a1c');E(cx-3,cy-10+b,4.4,3.2,'#8e5228');E(cx-4,cy-11.4+b,1.6,1.1,'#d9a070');
+ for(let i=0;i<7;i++){const a=i*.9;R(cx+Math.cos(a)*6,cy-7+Math.sin(a)*4.5+b,1,1,'#3a1a0a')}
+ E(cx+4,cy-12.6+b,3.2,1.3,'#2f7a2a');E(cx+4.6,cy-12.9+b,1.6,.6,'#5aaa44');
+ // steam
+ ctx.strokeStyle='rgba(255,245,230,.22)';ctx.lineWidth=1.2;for(let k=0;k<3;k++){ctx.beginPath();for(let j=0;j<=14;j++){const yy=cy-18-j*3,xx=cx-6+k*6+Math.sin(j*.5+t*.06+k*2)*3;j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.globalAlpha=.6+.4*Math.sin(t*.04+k);ctx.stroke()}ctx.globalAlpha=1;
+}
+/* ---------- easter egg: a space-saga style opening crawl (our own text and music) ---------- */
+const CRAWL={
+ open:["C'era 'na vorta, ar terzo piano","de 'n condominio de Monza...."],
+ ep:'EPISODIO X',title:"L'URTIMA PORPETTA",
+ paras:["Da anni, drento 'sta casa, regna 'na pace fragile. Le porpette se spartiscono in parti uguali, er telecomando sta sempre davanti ar Manager in ciabatte e Isotta va a nasà tutto quello che c'è sur tavolo.",
+  "Ma stasera, ner piatto, ne è rimasta una sola. Er Manager in ciabatte chiude la call. Er Gamer mette in pausa. La Cosplayer se toje la parrucca. La Pazziente ha finito la pazzienza.",
+  "E sotto ar tavolo, ne l'ombra, 'na bassotta aspetta er momento giusto...."],
+ OPEN:230,LOGO:250,SPEED:1.5,U:1100,YH:34,cv:null,stars:null
+};
+CRAWL.TEXT=CRAWL.LOGO+150;
+function crawlCanvas(){
+ if(CRAWL.cv)return CRAWL.cv;
+ const w=1000,font="600 44px Rubik,'Helvetica Neue',Arial,sans-serif",lh=58,m=document.createElement('canvas').getContext('2d');m.font=font;
+ const lines=[];const wrap=p=>{const ws=p.split(' ');let cur=[];for(const x of ws){const t=[...cur,x].join(' ');if(m.measureText(t).width>w-20&&cur.length){lines.push({ws:cur,j:true});cur=[x]}else cur.push(x)}lines.push({ws:cur,j:false})};
+ const top=[{t:CRAWL.ep,f:"600 46px Rubik,Arial,sans-serif"},{gap:24},{t:CRAWL.title,f:"700 76px Rubik,Arial,sans-serif",h:90},{gap:70}];
+ CRAWL.paras.forEach((p,i)=>{wrap(p);if(i<CRAWL.paras.length-1)lines.push({gap:44})});
+ const hTop=58+24+90+70,h=hTop+lines.reduce((a,l)=>a+(l.gap||lh),0)+20;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#f2c230';x.textBaseline='top';
+ let y=0;for(const r of top){if(r.gap){y+=r.gap;continue}x.font=r.f;x.textAlign='center';x.fillText(r.t,w/2,y);y+=r.h||58}
+ x.font=font;x.textAlign='left';
+ for(const l of lines){if(l.gap){y+=l.gap;continue}
+  if(l.j&&l.ws.length>1){const tw=l.ws.reduce((a,q)=>a+x.measureText(q).width,0),sp=(w-20-tw)/(l.ws.length-1);let xx=10;for(const q of l.ws){x.fillText(q,xx,y);xx+=x.measureText(q).width+sp}}
+  else x.fillText(l.ws.join(' '),10,y);y+=lh}
+ CRAWL.cv=c;CRAWL.end=c.height+CRAWL.U*2.8;return c;
+}
+function startCrawl(){G.phase='crawl';G.pt=0;crawlCanvas();
+ if(!CRAWL.stars){let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;CRAWL.stars=Array.from({length:260},()=>[rnd()*W,rnd()*H,rnd()<.08?1.4:rnd()<.3?.9:.6,rnd()*6.28])}}
+function updCrawl(){G.pt++;
+ const done=G.pt>CRAWL.TEXT+CRAWL.end/CRAWL.SPEED+90;
+ if(hit(...OK,'Escape')||done){G.phase='title';G.tt=0;G.menu=G.menu||0}}
+function drawCrawl(){
+ const t=G.pt;R(0,0,W,H,'#000');
+ for(const[x,y,z,p]of CRAWL.stars){const a=.55+.45*Math.sin(t*.03+p);R(x,y,z,z,'rgba(255,255,255,'+(a*(z>1?1:.75)).toFixed(2)+')')}
+ // cold open, in calm blue, before the music
+ if(t<CRAWL.OPEN){const a=Math.max(0,Math.min(1,(t-20)/30,(CRAWL.OPEN-20-t)/30));ctx.globalAlpha=a;
+  ctx.font="500 13px Rubik,Arial,sans-serif";ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#4bd5ee';CRAWL.open.forEach((l,i)=>ctx.fillText(l,128,112+i*18));ctx.globalAlpha=1}
+ // the logo flies away into the stars as the fanfare hits
+ if(t>=CRAWL.LOGO){const lt=t-CRAWL.LOGO,z=2.4*Math.pow(.9935,lt);if(z>.02){ctx.save();ctx.globalAlpha=Math.min(1,z/.12);ctx.translate(W/2,H/2);ctx.scale(z,z);const L=logoCanvas();ctx.drawImage(L,-W/2,-LOGO_H/2,W,LOGO_H);ctx.restore();ctx.globalAlpha=1}}
+ // the text crawl, tilted back toward the horizon
+ if(t>=CRAWL.TEXT){const c=crawlCanvas(),sc=(t-CRAWL.TEXT)*CRAWL.SPEED,YH=CRAWL.YH,F=H-YH,S0=.36,U=CRAWL.U,st=1/SC;
+  ctx.imageSmoothingEnabled=true;
+  for(let y=H-st;y>YH+1;y-=st){const z=F/(y-YH),u=sc-(z-1)*U;if(u<0)break;if(u>=c.height)continue;
+   const s=S0/z,w=c.width*s,du=Math.max(1,U*F/((y-YH)**2)*st);ctx.globalAlpha=Math.min(1,(y-YH)/70);
+   ctx.drawImage(c,0,u,c.width,Math.min(du,c.height-u),W/2-w/2,y,w,st+.02)}
+  ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false}
+ const end=CRAWL.TEXT+CRAWL.end/CRAWL.SPEED;if(t>end)R(0,0,W,H,'rgba(0,0,0,'+Math.min(1,(t-end)/80).toFixed(2)+')');
+ if(t>40&&t<CRAWL.TEXT+400)T(coarse?'TOCCA PE\' SARTA\'':'INVIO PE\' SARTA\'',W-6,H-14,5,'#55607a','right',null);
+}
 /* ---------- intro film: the fighters presented one by one, epic narration with a comic sting ---------- */
 const FILM={
- pro:[["ROMA. DOPO PRANZO."],["IN 'NA CASA COME TANTE,","CINQUE GUERIERI SE PREPARANO","PE' LA BATTAJA FINALE..."],["...PER L'URTIMO SUPPLI'."]],
+ pro:[["ORA DE CENA."],["IN 'NA CASA COME TANTE,","CINQUE GUERRIERI SE PREPARANO","PE' LA BATTAJA FINALE..."],["...PE' L'URTIMA PORPETTA."]],
  who:{
   max:{col:'#1d4f8a',epic:["HA DOMATO MILLE RIUNIONI.","HA PIEGATO DIECIMILA EMAIL."],joke:["MO' JE MANCA SOLO 'NA COSA:","ER CARICABATTERIE."]},
   giulio:{col:'#3e5a66',epic:["DICIASSETT'ANNI.","MILLE BATTAJE VINTE ONLINE."],joke:["ZERO LETTI RIFATTI."]},
@@ -3629,6 +3733,7 @@ const FILM={
  PROT:[130,300,170],EACH:330,FIN:440
 };
 FILM.PRO=FILM.PROT.reduce((a,b)=>a+b,0);FILM.total=FILM.PRO+ROSTER.length*FILM.EACH+FILM.FIN;
+function introKey(){G.iCnt=(G.iCnt||0)+1;G.iT=G.tick}
 function startFilm(){G.phase='film';G.pt=0;G.duck=0;G.filmKey=false;G.filmAudio0=!!AC&&AC.state==='running'}
 function updFilm(){
  G.pt++;if(G.duck>0)G.duck--;
@@ -3647,7 +3752,7 @@ function filmBars(k){const h=26*k;R(0,0,W,h,'#000');R(0,H-h,W,h,'#000')}
 function drawFilm(){
  const t=G.pt,f0=F;F=[];
  if(t<FILM.PRO){ // prologue over the night Colosseum
-  drawStage('colosseo');R(0,0,W,H,'rgba(6,2,14,.78)');
+  drawStage('sala');R(0,0,W,H,'rgba(6,2,14,.8)');drawPorpetta(t);
   let card=0,c0=0;while(card<2&&t>=c0+FILM.PROT[card]){c0+=FILM.PROT[card];card++}const ct=t-c0,len=FILM.PROT[card],a=Math.min(1,ct/20,(len-ct)/16);
   ctx.globalAlpha=Math.max(0,card===2?Math.min(1,ct/20):a);filmLines(FILM.pro[card],card===1?112:126,(ct-10)*(card===1?.55:.8),card===2?10:8,card===2?'#f2c230':'#f4ead8',16);ctx.globalAlpha=1;
   filmBars(1);
@@ -3697,7 +3802,8 @@ function drawTitle(){
 function updTitle(){
  if(hit('KeyW','ArrowUp')){G.menu=(G.menu+MENU.length-1)%MENU.length;SFX.sel()}
  if(hit('KeyS','ArrowDown')){G.menu=(G.menu+1)%MENU.length;SFX.sel()}
- if(hit('KeyI')){startFilm();return}
+ if(hit('KeyI'))introKey();
+ if(G.iCnt&&G.tick-G.iT>26){const n=G.iCnt;G.iCnt=0;if(n>=3)startCrawl();else startFilm();return}
  if(hit(...OK)){SFX.ok();if(G.menu===2){G.phase='cards';G.card=G.card||0;G.cardAlt=false}else{G.mode=G.menu+1;toSelect()}}
 }
 /* ---------- arena choice ---------- */
@@ -3764,12 +3870,12 @@ function drawSelect(){
 
 function render(){
  ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=false;
- if(G.phase==='film')drawFilm();else if(G.phase==='title')drawTitle();else if(G.phase==='select')drawSelect();else if(G.phase==='cards')drawCards();else if(G.phase==='vs')drawVs();else drawFight();
+ if(G.phase==='crawl')drawCrawl();else if(G.phase==='film')drawFilm();else if(G.phase==='title')drawTitle();else if(G.phase==='select')drawSelect();else if(G.phase==='cards')drawCards();else if(G.phase==='vs')drawVs();else drawFight();
  if(G.toast){R(W/2-110,232,220,18,'rgba(0,0,0,.75)');T(G.toast.s,W/2,237,8,'#e8b330','center',null)}
 }
 function update(){
  G.tick++;if(G.toast&&--G.toast.t<=0)G.toast=null;
- if(G.phase==='film')updFilm();else if(G.phase==='title')updTitle();else if(G.phase==='select')updSelect();else if(G.phase==='cards')updCards();else if(G.phase==='vs')updVs();else updFight();
+ if(G.phase==='crawl')updCrawl();else if(G.phase==='film')updFilm();else if(G.phase==='title')updTitle();else if(G.phase==='select')updSelect();else if(G.phase==='cards')updCards();else if(G.phase==='vs')updVs();else updFight();
 }
 let last=performance.now(),acc=0;
 function frame(now){if(!document.body.classList.contains('padmode'))setMusic(musicFor(G.phase));acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();edge.clear();acc-=1000/60}render();requestAnimationFrame(frame)}
