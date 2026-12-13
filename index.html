@@ -100,12 +100,12 @@ html.padmode,body.padmode{touch-action:none;overscroll-behavior:none;-webkit-tou
  <div class="card"><h2>Come se gioca</h2><table>
   <tr><td>Parà</td><td>tieni pigiato <b>indietro</b>; abbassato pari pure i colpi bassi</td></tr>
   <tr><td>Menu</td><td><kbd>Invio</kbd> conferma · <kbd>Esc</kbd> fermi tutti (e te fa vedé le mosse)</td></tr>
-  <tr><td>Arena</td><td>quanno scegli chi mena, <kbd>↓</kbd> te porta all'arena, <kbd>←</kbd> <kbd>→</kbd> la cambiano, <kbd>Invio</kbd> e se mena; de base se mena a casa dell'antro</td></tr>
+  <tr><td>Arena</td><td>quanno scegli chi mena, <kbd>↑</kbd> te porta all'arena, <kbd>←</kbd> <kbd>→</kbd> la cambiano, <kbd>Invio</kbd> e se mena; de base se mena a casa dell'antro</td></tr>
   <tr><td>Chi so' questi?</td><td>dar menu principale: <kbd>A</kbd> <kbd>D</kbd> sfojano, <kbd>C</kbd> te fa vedé er vestito de ricambio</td></tr>
   <tr><td>Musica</td><td><kbd>M</kbd> accenne / spegne</td></tr>
   <tr class="clnote"><td>Telefoni</td><td>er codice s'apre ner browser (Safari o Chrome): devi esse' entrato in claude.ai co' 'n account che vede er gioco</td></tr><tr class="pubnote" hidden><td>Telefoni</td><td>telefono e computer attaccati a internet; er codice de ogni giocatore apre er controller suo</td></tr>
  </table><p class="note">Clicca sullo schermo der gioco prima de usà la tastiera. Da solo contro er PC vanno bene tutti e due i set de tasti.</p></div>
- <div class="card"><h2>Max · Er Manager</h2><p class="note" style="margin:0 0 8px">Nun stacca manco morto: risponne all'email pure mentre le pija. Arena: la sala da magnà (sala riunioni).</p><table>
+ <div class="card"><h2>Max · Er Manager in ciabatte</h2><p class="note" style="margin:0 0 8px">Nun stacca manco morto: risponne all'email pure mentre le pija. Arena: la sala da magnà.</p><table>
   <tr><td>Speciale 1</td><td>Lancio de iPhone</td></tr>
   <tr><td>Speciale 2</td><td>Portatilata (scatto in avanti, te butta giù)</td></tr>
   <tr><td>Super</td><td>Pioggia de Notifiche</td></tr>
@@ -300,9 +300,9 @@ const SFX={
 
 /* ---------- characters ---------- */
 const MAX={
- id:'max',name:'MAX',title:'ER MANAGER',stats:'SEMPRE IN CALL',h:1.90,hb:{w:26,h:114,ch:74},altName:'LOOK DER WEEKEND',
+ id:'max',name:'MAX',title:'ER MANAGER IN CIABATTE',stats:'SEMPRE IN CALL',h:1.90,hb:{w:26,h:114,ch:74},altName:'LOOK DER WEEKEND',
  look:{skin:'#efbfa5',skinS:'#d39a80',hair:'#b7b7b1',hairD:'#86867f',hairL:'#e6e6e0',brow:'#7a7064',eye:'#7fa3b8',
-  jacket:'#22305a',jacketD:'#151d3a',jacketL:'#3a4d84',shirt:'#f4f4f0',tie:'#5b1730',tieDot:'#e0574f',pants:'#1d2645',pantsD:'#111831',shoe:'#3b2116',pods:true},
+  jacket:'#22305a',jacketD:'#151d3a',jacketL:'#3a4d84',shirt:'#f4f4f0',tie:'#5b1730',tieDot:'#e0574f',pants:'#1d2645',pantsD:'#111831',shoe:'#3b2116',slipper:'#6a2c34',slipperL:'#8e4048',sock:'#1a1f30',pods:true},
  alt:{jacket:'#8b7156',jacketD:'#5f4b38',jacketL:'#ad9071',shirt:'#a9c0e0',tie:null,pants:'#1b2238',pantsD:'#0f1427'},
  walk:1.6,back:1.25,jump:6.4,
  moves:{
@@ -358,7 +358,7 @@ const CHIARA={
  quips:['TIÈ!','AÒ!','E MO\' BASTA!','MA CHE STAI A FÀ?','ANNAMO!'],winQuip:'E MO SE MAGNA!',
  look:{style:'chiara',skin:'#ebb895',skinS:'#c98d6c',hair:'#5e3e28',hairD:'#3b2616',hairL:'#93694a',brow:'#4a3020',eye:'#5a3d26',lip:'#b4524c',
   jacket:'#3e4a2b',jacketD:'#28311c',jacketL:'#66734a',zip:'#c9a24a',cord:'#5b3b22',cordL:'#7a5233',tartan:'#7d1f24',puffer:true,inner:'#15151b',tee:'#f3f3f0',
-  scarf:'#f2efe4',scarfK:'#1c1c22',scarfY:'#d6dc35',pants:'#9b9da1',pantsD:'#7d7f84',shoe:'#151518',sole:'#f1f1ef',bag:'#857a6c',bagD:'#5e554a',shades:false},
+  scarf:'#f2efe4',scarfK:'#1c1c22',scarfY:'#d6dc35',pants:'#33333b',pantsD:'#26262c',plaid:true,shoe:'#151518',sole:'#f1f1ef',bag:'#857a6c',bagD:'#5e554a',shades:false},
  alt:{puffer:false,jacket:'#a9825a',jacketD:'#7a5a3a',jacketL:'#cba67c',inner:'#1b1b20',shades:true,hair:'#6a4630',hairL:'#a07650'},
  walk:1.7,back:1.3,jump:6.4,
  moves:{
@@ -648,12 +648,12 @@ function updSelect(){
   if(G.mode===1){mv(0,['KeyA','ArrowLeft'],['KeyD','ArrowRight']);if(hit(...OK)&&conf(0)){cpu();G.selRow=1}}
   else{mv(0,['KeyA'],['KeyD']);mv(1,['ArrowLeft'],['ArrowRight']);if(hit('KeyF','Space'))conf(0);if(hit('KeyK','Numpad1','NumpadEnter'))conf(1);
    if(hit('Enter')){conf(0);conf(1)}if(both())G.selRow=1}
-  if(hit('KeyS','ArrowDown')){G.selRow=1;SFX.sel()}
+  if(hit('KeyW','ArrowUp')){G.selRow=1;SFX.sel()}
  }else{
   const n=STAGE_IDS.length+1;
   if(hit('KeyA','ArrowLeft')){G.arena=(G.arena+n-1)%n;SFX.sel()}
   if(hit('KeyD','ArrowRight')){G.arena=(G.arena+1)%n;SFX.sel()}
-  if(hit('KeyW','ArrowUp','Escape')){G.selRow=0;G.done=[false,false];SFX.sel();return}
+  if(hit('KeyS','ArrowDown','Escape')){G.selRow=0;G.done=[false,false];SFX.sel();return}
   if(hit(...OK)){
    if(G.mode===1){if(!conf(0))return;cpu()}else if(!both()){SFX.no();flashMsg('PRIMA SCEGLIETE CHI MENA!');G.selRow=0;return}
    SFX.ok();G.go=true;G.selT=0}
@@ -833,10 +833,11 @@ function drawFighter(f){
    ctx.fillStyle=L.skin;ctx.beginPath();ctx.roundRect(-2.9,0,5.8,5.8,2);ctx.fill();R(-2.9,4.2,5.8,1.4,L.skinS);E(2.4,2.2,1,1.5,L.skin);R(-1.6,3.4,1.6,.6,'#e0c063');
    if(item==='flick'){Ln([[2.4,4.6],[4.4,7.4]],L.skin,1.3);for(let i=0;i<3;i++)Ln([[5+i*.6,6+i*1.6],[7.4+i*.6,6.4+i*1.6]],'#fff6a8',.4)}
    else heldItem(item,p);ctx.restore()};
-  cleg(-3,p.thB,p.shB,L.pantsD,'rgba(0,0,0,.2)');
+  const pf=L.plaid?plaidPat(false):L.pants,pb=L.plaid?plaidPat(true):L.pantsD;
+  cleg(-3,p.thB,p.shB,pb,'rgba(0,0,0,.2)');
   carm(tp(-7,-30),p.uaB,p.faB,L.jacketD,'rgba(0,0,0,.3)',null);
   ctx.save();ctx.translate(0,hy);ctx.rotate(th);
-  poly([[-11,4.6],[11,4.6],[9.6,-8],[-9.6,-8]],L.pants);
+  poly([[-11,4.6],[11,4.6],[9.6,-8],[-9.6,-8]],pf);
   if(L.puffer){
    poly([[-12.6,9],[13,9],[12.6,-12],[12.6,-28.6],[10.6,-34],[-10.6,-34],[-12.6,-28.6],[-13,-12]],L.jacket);
    E(-10.6,-30.4,3.4,3.4,L.jacket);E(10.6,-30.4,3.4,3.4,L.jacket);
@@ -870,7 +871,7 @@ function drawFighter(f){
   ctx.save();ctx.translate(5.6,-3.4);ctx.rotate(-.08);ctx.fillStyle=L.bag;ctx.beginPath();ctx.roundRect(-6.4,-1,12.8,9.4,1.2);ctx.fill();R(-6.4,-1,12.8,1,L.bagD);
    for(let i=0;i<12;i++)R(-5.6+(i*5)%11.4,1+(i*3)%6.4,1.2,.5,'rgba(255,255,255,.12)');R(-1.8,.6,3.6,.4,'#d8d0c2');ctx.restore();
   ctx.restore();
-  cleg(3,p.thF,p.shF,L.pants,L.pantsD);
+  cleg(3,p.thF,p.shF,pf,L.pantsD);
   if(L.puffer){ctx.save();ctx.translate(0,hy);ctx.rotate(th);
    poly([[-12.6,6],[13,6],[13.8,17],[-13.2,17]],L.jacket);Ln([[-11,8],[-11.6,16]],L.jacketL,.45);Ln([[-4,10],[4,11]],L.jacketD,.4);
    poly([[1.2,6],[2.6,6],[2.9,17],[1.5,17]],L.tartan);poly([[8.4,6],[9.8,6],[10.1,17],[8.7,17]],L.tartan);for(let y=7;y<17;y+=2.2){Ln([[1.3,y],[2.8,y]],'#1f3a2a',.4);Ln([[8.5,y],[10,y]],'#1f3a2a',.4)}
@@ -884,7 +885,10 @@ function drawFighter(f){
  const leg=(x,a1,a2,c,cd)=>{const k=segS(x,hy,a1,25,10,c,cd),a=segS(k[0],k[1],a2,24,9,c,cd);
   ctx.save();ctx.translate(k[0],k[1]);ctx.rotate(-a1*D);Ln([[1.4,-20],[1.4,-2]],'rgba(255,255,255,.09)',.5);ctx.restore();
   ctx.save();ctx.translate(a[0],a[1]);ctx.rotate(-a2*D);
-  poly([[-4.4,-2.2],[4,-2.6],[8.4,-.6],[10,1.4],[10,3],[-4.4,3]],L.shoe);R(-4.6,2.6,15,1,'#170b06');Ln([[1,-1.8],[5.4,-1.2]],'#6a4532',.45);Ln([[6.4,-.6],[9.2,1]],'#6a4532',.4);ctx.restore()};
+  if(L.slipper){ // felt house slippers: sock at the heel, soft upper on the toes, thin cream sole
+   poly([[-4.4,-1.8],[2,-2.2],[2,2.6],[-4.4,2.6]],L.sock);poly([[.6,-2.6],[5,-2.8],[8.8,-1],[10.4,1.4],[10.4,2.6],[.6,2.6]],L.slipper);
+   Ln([[1.2,-2.2],[1.2,2.2]],L.slipperL,.9);Ln([[3,-2.2],[7.6,-1]],L.slipperL,.5);R(-4.8,2.4,15.6,1.4,'#e9dcc0');R(-4.8,3.6,15.6,.5,'#a8987a')}
+  else{poly([[-4.4,-2.2],[4,-2.6],[8.4,-.6],[10,1.4],[10,3],[-4.4,3]],L.shoe);R(-4.6,2.6,15,1,'#170b06');Ln([[1,-1.8],[5.4,-1.2]],'#6a4532',.45);Ln([[6.4,-.6],[9.2,1]],'#6a4532',.4)}ctx.restore()};
  const arm=([x,y],a1,a2,c,cd,item)=>{const e=segS(x,y,a1,19,8.4,c,cd),h=segS(e[0],e[1],a2,17,7.4,c,cd);
   ctx.save();ctx.translate(e[0],e[1]);ctx.rotate(-a2*D);Ln([[-1.6,1.5],[1.6,2.4]],cd,.4);ctx.restore();
   ctx.save();ctx.translate(h[0],h[1]);ctx.rotate(-a2*D);R(-3.6,-1.6,7.2,2,L.shirt);R(-3.6,.2,7.2,.4,'#d9d9d2');
@@ -923,6 +927,20 @@ function drawFighter(f){
 
 function heart(x,y,c){x=Math.round(x);y=Math.round(y);R(x,y,2,2,c);R(x+3,y,2,2,c);R(x-1,y+1,7,2,c);R(x,y+3,5,1,c);R(x+1,y+4,3,1,c);R(x+2,y+5,1,1,c)}
 function drawBone(x,y,rot){ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(rot);const c='#ecd29c';R(-4,-1,8,3,c);R(-6,-3,3,3,c);R(-6,1,3,3,c);R(3,-3,3,3,c);R(3,1,3,3,c);R(-4,1,8,1,'#b88a4e');R(-6,3,3,1,'#b88a4e');R(3,3,3,1,'#b88a4e');ctx.restore()}
+// tartan for Chiara's trousers: charcoal ground, grey and black bands, thin red and light-grey lines
+const plaidTile={},plaidCache=new WeakMap();
+function plaidPat(dark){
+ const k=dark?1:0;if(!plaidTile[k]){const c=document.createElement('canvas');c.width=c.height=28;const x=c.getContext('2d'),f=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+  f(dark?'#202026':'#2c2c34',0,0,28,28);
+  f('rgba(120,124,132,.45)',0,0,10,28);f('rgba(120,124,132,.45)',0,0,28,10);
+  f('rgba(10,10,14,.55)',16,0,7,28);f('rgba(10,10,14,.55)',0,16,28,7);
+  f('rgba(176,40,58,.95)',13,0,1.4,28);f('rgba(176,40,58,.95)',0,13,28,1.4);
+  f('rgba(170,172,178,.7)',5,0,1,28);f('rgba(170,172,178,.7)',0,5,28,1);
+  if(dark)f('rgba(0,0,0,.25)',0,0,28,28);plaidTile[k]=c}
+ let m=plaidCache.get(ctx);if(!m){m={};plaidCache.set(ctx,m)}
+ if(!m[k]){const pt=ctx.createPattern(plaidTile[k],'repeat');try{pt.setTransform(new DOMMatrix().scale(.25))}catch(e){}m[k]=pt}
+ return m[k];
+}
 function dogHead(L,x,y,m,ears,squint){
  const j=m*2;
  if(ears>=0){const e=ears>0?3:0;Q([[x+1,y+3],[x+5,y+1.6],[x+2,y+10],[x+2.4,y+16+e],[x+.2,y+12]],L.ear)}
@@ -1923,7 +1941,7 @@ function dinFront(off){
  // steam from the carbonara
  for(let i=0;i<3;i++){const k=((t*.5+i*20)%60)/60,x=[168,272,318][i]+off+Math.sin(t*.05+i)*2;E(x,165-k*18,1.6+k*3,1+k*2,'rgba(255,250,240,'+(0.3*(1-k)).toFixed(3)+')')}
 }
-STAGES.sala=arena({id:'sala',name:'SALA RIUNIONI (DA MAGNÀ)',paint:[dinWall,dinMid,dinTable,dinFloor],floorY:198,midY1:206,frontY:[120,212],
+STAGES.sala=arena({id:'sala',name:'SALA DA MAGNA\'',paint:[dinWall,dinMid,dinTable,dinFloor],floorY:198,midY1:206,frontY:[120,212],
  anim:{back:dinBack,mid:dinChand,front:dinFront},
  fam:{xs:[166,262,318],y:184,s:.64,box:[110,60,370,188],dog:{x:100,y:208,s:.5,dir:1}},
  vign:'30,12,8',conf:['#c8102e','#f2b632','#fff','#2a8a4a']});
@@ -3734,7 +3752,7 @@ function drawSelect(){
  if(on&&!(G.go&&G.tick%8<4)){ctx.strokeStyle=G.go?'#fff':'#e8b330';ctx.lineWidth=2;ctx.strokeRect(139,128,202,34)}
  T(G.arena?'ARENA':'ARENA: A CASA DELL\'ANTRO',W/2,134,5,on?'#ffd04a':'#7fd7ff','center',null);
  const ar=on&&G.tick%40<28;T((ar?'◀ ':'  ')+STAGES[aid].name+(ar?' ▶':'  '),W/2,146,6,on?'#fff':'#cfd8e3','center',null);
- T(G.selRow===1?'◀▶ CAMBIA ARENA · ↑ TORNA AI LOTTATORI · INVIO SE MENA!':G.mode===1?'◀▶ LOTTATORE · ↓ ARENA · INVIO SCEGLI':'P1: A/D + F · P2: ◀▶ + K · ↓ ARENA',W/2,164,5,'#cfe9ec','center');
+ T(G.selRow===1?'◀▶ CAMBIA ARENA · ↓ TORNA AI LOTTATORI · INVIO SE MENA!':G.mode===1?'◀▶ LOTTATORE · ↑ ARENA · INVIO SCEGLI':'P1: A/D + F · P2: ◀▶ + K · ↑ ARENA',W/2,164,5,'#cfe9ec','center');
 }
 
 function render(){
