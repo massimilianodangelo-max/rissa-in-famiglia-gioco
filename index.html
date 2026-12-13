@@ -2,7 +2,15 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rissa">
+<meta name="theme-color" content="#000000">
 <title>Rissa in Famiglia</title>
 <meta name="claude:search" content="Rissa in Famiglia: an original pixel-art one-on-one fighting game set mostly in a Roman amphitheatre, in the browser, in the style of classic arcade brawlers, playable with the keyboard or with phones as controllers via QR codes. Players pick a fighter, then punch, kick, block and fire special moves such as a thrown smartphone, a laptop smash, a playable wire-haired dachshund that throws bone-shaped biscuits and rolls belly-up, a purple-haired cosplayer who throws flowers and handbags, a Roman mother who flicks, throws fried rice balls and plates of carbonara and deflects shots with a red fan, a lazy teenage gamer who throws flaming comic books and video game cases, and super attacks, over best-of-three rounds. Two players on one keyboard or one player against the computer, in a painted Roman amphitheatre at dusk, with every menu and line written in Roman dialect, with a cheering crowd, fire braziers, an imperial box and a giant flaming title logo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,6 +93,8 @@ body.padmode #padui{display:grid;position:fixed;inset:0;grid-template-columns:au
 #padui .b-pu.on{background:#e04a3a}#padui .b-ca.on{background:#3a8ae0}#padui .b-s1.on{background:#44c060}#padui .b-s2.on{background:#e8b330}#padui .b-su.on{background:#b060f0}
 html.padmode,body.padmode{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 #rot{display:none}
+#homeTip{position:fixed;left:0;right:0;margin:0 auto;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:flex;gap:10px;align-items:center;width:min(94vw,520px);background:#2a1b42;border:2px solid var(--mus);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px #0009;font:14px/1.45 Rubik,system-ui,sans-serif;color:var(--ink)}
+#homeTip[hidden]{display:none}#homeTip span{flex:1}#homeTip b{color:var(--mus)}#homeTip button{flex:none;font:10px 'Press Start 2P',monospace;background:var(--mus);color:#111;border:0;border-radius:8px;padding:10px 12px}
 #choose{position:fixed;inset:0;z-index:20;background:#14161b;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
 #choose[hidden]{display:none}#choose>div{display:grid;gap:14px;max-width:420px;width:100%}
 #choose b{font:18px/1.4 'Press Start 2P',monospace;color:var(--mus)}#choose p{margin:0;color:#f4f1e8}
@@ -94,6 +104,7 @@ html.padmode,body.padmode{touch-action:none;overscroll-behavior:none;-webkit-tou
 </style>
 </head>
 <body>
+<div id="homeTip" hidden><span>Pe' giocà a <b>schermo intero</b>: tocca <b>Condividi</b> (er quadratino co' la freccia) e poi <b>Aggiungi a schermata Home</b>. Er gioco se apre come 'n'app, senza barre.</span><button type="button">HO CAPITO</button></div>
 <main class="cab">
  <div class="bezel"><div class="screen">
   <canvas id="g" width="1440" height="810" tabindex="0" aria-label="Schermo di gioco"></canvas>
@@ -219,6 +230,18 @@ cv.addEventListener('pointerdown',e=>{cv.focus();audioInit();
  // tap on the film skips it (after the audio is awake); tap on "INTRO" in the title replays it
  const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;
  if(G.phase==='film')edge.add('Escape');else if(G.phase==='crawl')edge.add('Escape');else if(G.phase==='title'&&x<64&&y<22)introKey()});
+/* phones and tablets: go full screen (and landscape where allowed) as soon as a game button is touched */
+const FS={el:document.documentElement};
+FS.can=!!(FS.el.requestFullscreen||FS.el.webkitRequestFullscreen)&&(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+FS.on=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function goFull(){if(!FS.can||FS.on())return;try{const r=(FS.el.requestFullscreen||FS.el.webkitRequestFullscreen).call(FS.el,{navigationUI:'hide'});
+ const lock=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
+ if(r&&r.then)r.then(lock).catch(()=>{});else lock()}catch(e){}}
+if(coarse)document.getElementById('touch').addEventListener('pointerdown',goFull,true);
+{const ios=/iPhone|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,tip=document.getElementById('homeTip');
+ let seen=false;try{seen=localStorage.getItem('rissa-home-tip')==='1'}catch(e){}
+ if(ios&&coarse&&!FS.can&&!standalone&&!seen&&!window.claude&&!/[?&]pad=/.test(location.search)){tip.hidden=false;
+  tip.querySelector('button').addEventListener('click',()=>{tip.hidden=true;try{localStorage.setItem('rissa-home-tip','1')}catch(e){}})}}
 document.querySelectorAll('#touch button').forEach(b=>{
  const k=b.dataset.k,up=()=>{release(k);b.classList.remove('on')};
  b.addEventListener('pointerdown',e=>{e.preventDefault();press(k);b.classList.add('on')});
@@ -3971,7 +3994,7 @@ else if(!PUBLIC&&coarse&&Math.min(screen.width,screen.height)<600){
  const ch=document.getElementById('choose');ch.hidden=false;
  ch.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ch.hidden=true;const p=+b.dataset.p;if(p)enterPad(p);else hostPads()}));
 }else hostPads();
-window.__G={G,MUS,get AC(){return AC},get F(){return F},get P(){return projs},press,release,render,ol:()=>outlined(()=>{})};
+window.__G={logo:()=>logoCanvas().toDataURL(),G,MUS,get AC(){return AC},get F(){return F},get P(){return projs},press,release,render,ol:()=>outlined(()=>{})};
 }
 </script>
 </body>
