@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Rissa">
+<meta name="apple-mobile-web-app-title" content="Rissa in Famiglia">
 <meta name="theme-color" content="#000000">
 <title>Rissa in Famiglia</title>
 <meta name="claude:search" content="Rissa in Famiglia: an original pixel-art one-on-one fighting game set mostly in a Roman amphitheatre, in the browser, in the style of classic arcade brawlers, playable with the keyboard or with phones as controllers via QR codes. Players pick a fighter, then punch, kick, block and fire special moves such as a thrown smartphone, a laptop smash, a playable wire-haired dachshund that throws bone-shaped biscuits and rolls belly-up, a purple-haired cosplayer who throws flowers and handbags, a Roman mother who flicks, throws fried rice balls and plates of carbonara and deflects shots with a red fan, a lazy teenage gamer who throws flaming comic books and video game cases, and super attacks, over best-of-three rounds. Two players on one keyboard or one player against the computer, in a painted Roman amphitheatre at dusk, with every menu and line written in Roman dialect, with a cheering crowd, fire braziers, an imperial box and a giant flaming title logo.">
@@ -36,7 +36,7 @@ canvas:focus-visible{outline:2px solid var(--mus);outline-offset:-2px}
 #touch button{font:9px 'Press Start 2P',monospace;color:var(--ink);background:#22252c;border:2px solid #444a55;border-radius:10px;min-height:44px;touch-action:none}
 #touch button:active,#touch button.on{background:var(--mus);color:var(--blk)}
 /* touch screens only (phone/tablet playing on the same screen): desktop never sees #touch */
-.coarse body{touch-action:manipulation}
+.coarse body{touch-action:pan-x pan-y}.coarse .cab,.coarse .cab *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .coarse #touch{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:'ok . pa' 'pad . acts';align-items:end;gap:10px 8px;padding:10px max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));-webkit-touch-callout:none}
 .coarse #touch .t-ok{grid-area:ok;justify-self:start}.coarse #touch .t-pa{grid-area:pa;justify-self:end}
 #touch .t-ok,#touch .t-pa{min-height:38px;padding:0 14px;font-size:9px}
@@ -238,6 +238,16 @@ function goFull(){if(!FS.can||FS.on())return;try{const r=(FS.el.requestFullscree
  const lock=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
  if(r&&r.then)r.then(lock).catch(()=>{});else lock()}catch(e){}}
 if(coarse)document.getElementById('touch').addEventListener('pointerdown',goFull,true);
+/* phones and tablets: no pinch-zoom or double-tap zoom while playing.
+   On the game area every gesture is the game's; below it one finger can still scroll the page. */
+if(coarse){
+ const vp=document.querySelector('meta[name=viewport]');if(vp)vp.content='width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover';
+ const stop=e=>{if(e.cancelable)e.preventDefault()};
+ ['gesturestart','gesturechange','gestureend','dblclick'].forEach(t=>document.addEventListener(t,stop,{passive:false}));
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))stop(e)},{passive:false});
+ const cab=document.querySelector('.cab');['touchstart','touchmove','touchend'].forEach(t=>cab.addEventListener(t,stop,{passive:false}));
+ let lastEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastEnd<350)stop(e);lastEnd=n},{passive:false});
+}
 {const ios=/iPhone|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,tip=document.getElementById('homeTip');
  let seen=false;try{seen=localStorage.getItem('rissa-home-tip')==='1'}catch(e){}
  if(ios&&coarse&&!FS.can&&!standalone&&!seen&&!window.claude&&!/[?&]pad=/.test(location.search)){tip.hidden=false;
