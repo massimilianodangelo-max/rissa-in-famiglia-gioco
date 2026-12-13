@@ -37,9 +37,9 @@ canvas:focus-visible{outline:2px solid var(--mus);outline-offset:-2px}
 #touch button:active,#touch button.on{background:var(--mus);color:var(--blk)}
 /* touch screens only (phone/tablet playing on the same screen): desktop never sees #touch */
 .coarse body{touch-action:pan-x pan-y}.coarse .cab,.coarse .cab *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.coarse #touch{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:'ok . pa' 'pad . acts';align-items:end;gap:10px 8px;padding:10px max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));-webkit-touch-callout:none}
-.coarse #touch .t-ok{grid-area:ok;justify-self:start}.coarse #touch .t-pa{grid-area:pa;justify-self:end}
-#touch .t-ok,#touch .t-pa{min-height:38px;padding:0 14px;font-size:9px}
+.coarse #touch{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:'ok . pa' '. . me' 'pad . acts';align-items:end;gap:10px 8px;padding:10px max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));-webkit-touch-callout:none}
+.coarse #touch .t-ok{grid-area:ok;justify-self:start}.coarse #touch .t-pa{grid-area:pa;justify-self:end}.coarse #touch .t-me{grid-area:me;justify-self:end;align-self:start}
+#touch .t-ok,#touch .t-pa,#touch .t-me{min-height:38px;padding:0 14px;font-size:9px}
 .coarse .pad{grid-area:pad;--c:clamp(44px,12.5vw,72px);grid-template-columns:repeat(3,var(--c));grid-template-rows:repeat(3,var(--c));gap:5px}
 #touch .pad button{font-size:18px}
 .coarse .btns{grid-area:acts;--c:clamp(50px,15vw,80px);grid-template-columns:repeat(3,var(--c));grid-template-rows:repeat(2,var(--c));gap:7px}
@@ -54,16 +54,17 @@ canvas:focus-visible{outline:2px solid var(--mus);outline-offset:-2px}
  .coarse .screen{width:min(100vw,calc(100dvh*16/9))}
  .coarse #touch{position:absolute;inset:0;pointer-events:none;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
  .coarse #touch>*{pointer-events:auto}.coarse #touch>.pad>span,.coarse #touch>.btns>span{pointer-events:none}
- .coarse #touch{grid-template-rows:auto 1fr;grid-template-areas:'ok . pa' 'pad . acts'}
+ .coarse #touch{grid-template-rows:auto auto 1fr;grid-template-areas:'ok . pa' '. . me' 'pad . acts'}
  .coarse .pad{--c:clamp(44px,13vh,84px)}.coarse .btns{--c:clamp(48px,15vh,92px)}
- #touch .t-ok,#touch .t-pa{min-height:34px;padding:0 8px;font-size:8px}
+ #touch .t-ok,#touch .t-pa,#touch .t-me{min-height:34px;padding:0 8px;font-size:8px}
+ .coarse .pad button,.coarse #touch .t-me{background:rgba(24,26,34,.6);border-color:rgba(255,255,255,.4)}
  .coarse #touch button{opacity:.78}.coarse .pad button,.coarse #touch .t-ok,.coarse #touch .t-pa{background:rgba(24,26,34,.6);border-color:rgba(255,255,255,.4)}
  .coarse #touch button.on{opacity:1}
 }
 /* tablets in landscape: there is room under the game, so OK and PAUSA sit side by side at the bottom */
 @media (orientation:landscape) and (max-aspect-ratio:16/10){
- .coarse #touch{grid-template-columns:auto 1fr auto auto 1fr auto;grid-template-rows:1fr;grid-template-areas:'pad . ok pa . acts'}
- #touch .t-ok,#touch .t-pa{justify-self:center;min-height:44px;padding:0 18px;font-size:10px}
+ .coarse #touch{grid-template-columns:auto 1fr auto auto auto 1fr auto;grid-template-rows:1fr;grid-template-areas:'pad . ok pa me . acts'}
+ .coarse #touch .t-ok,.coarse #touch .t-pa,.coarse #touch .t-me{justify-self:center;align-self:end;min-height:44px;padding:0 18px;font-size:10px}
 }
 .help{max-width:1240px;margin:0 auto;padding:22px max(4vw,14px) 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
 .card{background:var(--bg2);border-radius:12px;padding:16px 18px;border:1px solid #ffffff14}
@@ -109,7 +110,7 @@ html.padmode,body.padmode{touch-action:none;overscroll-behavior:none;-webkit-tou
  <div class="bezel"><div class="screen">
   <canvas id="g" width="1440" height="810" tabindex="0" aria-label="Schermo di gioco"></canvas>
   <div id="touch">
-   <button class="t-ok" data-k="Enter">OK</button><button class="t-pa" data-k="Escape">PAUSA</button>
+   <button class="t-ok" data-k="Enter">OK</button><button class="t-pa" data-k="Escape">PAUSA</button><button class="t-me" data-k="Menu">MENU</button>
    <div class="pad">
     <span></span><button data-k="KeyW">▲</button><span></span>
     <button data-k="KeyA">◀</button><span></span><button data-k="KeyD">▶</button>
@@ -3869,7 +3870,7 @@ function drawPause(){
   const m=f.def.moves;[[keys[0],'PUGNO / CALCIO'],[keys[1],m.s1.name],[keys[2],m.s2.name],[keys[3],m.su.name+' (BARRA PIENA)']].forEach(([k,n],i)=>{R(x+8,96+i*20,36,13,'#f4f1e8');T(k,x+26,99+i*20,6,'#111','center',null);wrapT(n,x+50,99+i*20,144,6,'#fff',8)})};
  if(F[1].cpu){col(F[0],140,['F · G','H','R','T'],'G1')}else{col(F[0],30,['F · G','H','R','T'],'G1');col(F[1],250,['K · L','I','O','P'],'G2')}
  center('INDIETRO = PARI  ·  GIÙ = T\'ABBASSI',192,6,'#cfe9ec');
- center('INVIO: SE RIPIJA',212,8,'#fff');center('Q: TORNA AR MENU',228,8,'#fff');
+ center(coarse?'OK: SE RIPIJA':'INVIO: SE RIPIJA',212,8,'#fff');center(coarse?'MENU: TORNA AR MENU':'Q: TORNA AR MENU',228,8,'#fff');
 }
 
 function drawSelect(){
@@ -3912,6 +3913,7 @@ function render(){
 }
 function update(){
  G.tick++;if(G.toast&&--G.toast.t<=0)G.toast=null;
+ if(hit('Menu')&&G.phase!=='title'){if(G.phase==='fight'&&!G.paused){G.paused=true;SFX.sel()}else{toTitle();SFX.ok()}return}
  if(G.phase==='crawl')updCrawl();else if(G.phase==='film')updFilm();else if(G.phase==='title')updTitle();else if(G.phase==='select')updSelect();else if(G.phase==='cards')updCards();else if(G.phase==='vs')updVs();else updFight();
 }
 let last=performance.now(),acc=0;
