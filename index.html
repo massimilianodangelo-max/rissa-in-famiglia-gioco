@@ -47,11 +47,14 @@ canvas:focus-visible{outline:2px solid var(--mus);outline-offset:-2px}
 #touch .b-pu{background:#5a1c1c;border-color:#e04a3a}#touch .b-ca{background:#17305a;border-color:#3a8ae0}#touch .b-s1{background:#1a4a2a;border-color:#44c060}#touch .b-s2{background:#4a3a10;border-color:#e8b330}#touch .b-su{background:#3a1a52;border-color:#b060f0}
 #touch .b-pu.on{background:#e04a3a}#touch .b-ca.on{background:#3a8ae0}#touch .b-s1.on{background:#44c060}#touch .b-s2.on{background:#e8b330;color:#111}#touch .b-su.on{background:#b060f0}
 /* portrait: game on top, a big gamepad underneath */
-#rotHint{display:none}
+#rotHint{display:none}#invite{display:none}
 #touch .t-au.off{color:#ff8a7a}
-@media (orientation:portrait){.coarse .screen{width:100vw;min-height:100dvh;display:flex;flex-direction:column}.coarse .cab{min-height:100dvh;align-items:flex-start}.coarse #touch{padding-top:18px}
- .coarse #rotHint{display:block;margin-top:auto;padding:14px 16px max(16px,env(safe-area-inset-bottom));text-align:center;font:10px/1.7 'Press Start 2P',monospace;color:var(--mus);background:#00000080;border-top:1px solid #ffffff22}
- body.padmode #rotHint{display:none}}
+@media (orientation:portrait){.coarse .screen{width:100vw;min-height:100dvh;display:flex;flex-direction:column}.coarse .cab{min-height:100dvh;align-items:flex-start}.coarse #touch{padding-top:8px;row-gap:6px}
+ .coarse #rotHint{display:block;margin-top:auto;padding:8px 12px max(8px,env(safe-area-inset-bottom));text-align:center;font:9px/1.6 'Press Start 2P',monospace;color:var(--mus);background:#00000080;border-top:1px solid #ffffff22}
+ .coarse #invite:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px max(10px,env(safe-area-inset-left)) 0;padding:6px 10px;border:2px solid #44c060;border-radius:14px;background:#0f2a18}
+ #inviteBtn{font:10px/1.4 'Press Start 2P',monospace;color:#111;background:#44c060;border:0;border-radius:10px;padding:10px 12px;min-height:40px}
+ #inviteSt{font:8px/1.6 'Press Start 2P',monospace;color:#cfe9ec;text-align:right}#inviteSt.ok{color:#7dff9a}
+ body.padmode #rotHint,body.padmode #invite{display:none}}
 /* landscape: the game fills the height, controls float over the sides */
 @media (orientation:landscape){
  .coarse .cab{position:relative;height:100dvh;overflow:hidden;align-items:flex-start}
@@ -136,6 +139,7 @@ html.padmode,body.padmode{touch-action:none;overscroll-behavior:none;-webkit-tou
     <button data-k="KeyD" class="b-s1">SPECIAL 1</button><button data-k="KeyF" class="b-s2">SPECIAL 2</button><button data-k="KeyG" class="b-su">SUPER</button>
    </div>
   </div>
+  <div id="invite" hidden><button type="button" id="inviteBtn">INVITA 'N AMICO</button><span id="inviteSt">GIOCATORE 2: NUN C'E'</span></div>
   <div id="rotHint">&#8635; Gira er telefono de traverso: se mena mejo!</div>
  </div></div>
 </main>
@@ -4215,7 +4219,7 @@ requestAnimationFrame(frame);
    On a public address (e.g. GitHub Pages): a direct WebRTC link through PeerJS, no login. */
 const PUBLIC=!window.claude;
 /* auto-update on the public site: if a newer build is online, reload (only where nothing is lost) */
-const BUILD='202612151827';
+const BUILD='202612152016';
 (()=>{if(!PUBLIC||!/^https?:/.test(location.protocol))return;
  const safe=()=>!document.body.classList.contains('padmode')?['film','crawl','title','cards'].includes(G.phase):!document.hidden;
  let busy=false;
@@ -4245,7 +4249,7 @@ const hashPad=/^#pad[12]$/.test(location.hash)?+location.hash.slice(4):0;
 const qsPad=PUBLIC&&/^[12]$/.test(QS.get('pad')||'')&&QS.get('room')?+QS.get('pad'):0;
 let roomP=null;const getRoom=()=>roomP||(roomP=(async()=>{try{return window.claude?await window.claude.use('room'):null}catch(e){return null}})());
 let peerLib=null;const loadPeer=()=>peerLib||(peerLib=new Promise((ok,ko)=>{if(window.Peer)return ok(window.Peer);const s=document.createElement('script');s.src='peerjs.min.js';s.onload=()=>ok(window.Peer);s.onerror=ko;document.head.appendChild(s)}));
-function setStatus(p,on){padOn[p]=!!on;const el=document.getElementById('st'+(p+1));if(!el)return;el.textContent='TELEFONO G'+(p+1)+(on?' · COLLEGATO':'');el.classList.toggle('on-ok',on)}
+function setStatus(p,on){padOn[p]=!!on;if(p===1){const s2=document.getElementById('inviteSt');if(s2){s2.textContent=on?'GIOCATORE 2: COLLEGATO':'GIOCATORE 2: NUN C\'E\'';s2.classList.toggle('ok',!!on)}}const el=document.getElementById('st'+(p+1));if(!el)return;el.textContent='TELEFONO G'+(p+1)+(on?' · COLLEGATO':'');el.classList.toggle('on-ok',on)}
 function drawQR(p,url){const box=document.getElementById('qr'+p);if(!box)return;box.textContent='';try{const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas'),u=Math.max(2,Math.floor(264/n));c.width=c.height=u*n;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';
  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(k*u,r*u,u,u);c.setAttribute('aria-label','Codice QR giocatore '+p);c.dataset.url=url;box.appendChild(c)}catch(e){}}
 // phone side: a link that sends the pressed buttons to the game
@@ -4324,8 +4328,10 @@ async function hostPads(){
  // the link for a player far away: the controller with the live game behind it
  const box=document.querySelector('.remote');if(box){const url=()=>base+'?pad=2&room='+id+'&v=1'+extra,inp=document.getElementById('remoteUrl'),btn=document.getElementById('shareRemote');
   inp.value=url();setInterval(()=>{if(inp.value!==url())inp.value=url()},2000);inp.addEventListener('focus',()=>inp.select());
-  btn.addEventListener('click',async()=>{const u=url();try{if(navigator.share){await navigator.share({title:'Rissa in Famiglia',text:'Vie\' a mena\' co\' me!',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
-   try{await navigator.clipboard.writeText(u);btn.textContent='LINK COPIATO!'}catch(e){inp.focus();inp.select();btn.textContent='COPIALO DA QUA SOTTO'}setTimeout(()=>btn.textContent='MANDA ER LINK A CHI STA LONTANO',2500)})}
+  const share=(b,lab)=>b.addEventListener('click',async()=>{const u=url();try{if(navigator.share){await navigator.share({title:'Rissa in Famiglia',text:'Vie\' a mena\' co\' me!',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+   try{await navigator.clipboard.writeText(u);b.textContent='LINK COPIATO!'}catch(e){if(b===btn){inp.focus();inp.select();b.textContent='COPIALO DA QUA SOTTO'}else{b.textContent='NUN SO COPIALLO'}}setTimeout(()=>b.textContent=lab,2500)});
+  share(btn,'MANDA ER LINK A CHI STA LONTANO');
+  const ib=document.getElementById('inviteBtn');if(ib){share(ib,"INVITA 'N AMICO");document.getElementById('invite').hidden=false}}
 }
 if(hashPad)enterPad(hashPad);
 else if(qsPad)enterPad(qsPad);
