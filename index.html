@@ -696,7 +696,7 @@ function aiInput(f,o){
 }
 
 /* ---------- flow ---------- */
-function toTitle(){G.phase='title';G.paused=false;G.pt=0;G.tt=0}
+function toTitle(){G.p2lost=false;G.phase='title';G.paused=false;G.pt=0;G.tt=0}
 function altOf(p){const a=G.alt||[false,false];if(p===0)return a[0];return G.cur[0]===G.cur[1]&&a[0]===a[1]?!a[1]:a[1]}
 function toSelect(){if(padOn[1]&&G.mode===1){G.mode=2;flashMsg('C\'E\' ER G2: SE MENA IN DUE!',150)}G.alt=[false,false];G.phase='select';G.done=[false,false];G.selT=0;G.selRow=0;G.go=false;G.paused=false}
 function startMatch(){
@@ -4141,6 +4141,7 @@ function drawTitle(){
  if(padOn[1]){R(166,hy+13,148,11,'rgba(10,40,20,.8)');T('GIOCATORE 2 COLLEGATO',W/2,hy+15.5,5,'#7dff9a','center')}
  else if(GAMECODE()){R(166,hy+13,148,11,'rgba(10,2,8,.7)');T('CODICE PARTITA: '+GAMECODE(),W/2,hy+15.5,5,'#7fd7ff','center')}}
  T(coarse?'▶ INTRO':'I: INTRO',6,6,6,'#cfd8e3','left');
+ if(/^\d{12}$/.test(BUILD))T('V. '+BUILD.slice(6,8)+'/'+BUILD.slice(4,6)+' '+BUILD.slice(8,10)+':'+BUILD.slice(10),W-4,H-9,5,'rgba(230,230,240,.55)','right',null);
  T(!AC||AC.state!=='running'?'PIGIA \'N TASTO PE\' LA MUSICA':muted?(coarse?'MUSICA SPENTA':'M: MUSICA SPENTA'):(coarse?'MUSICA ACCESA':'M: MUSICA ACCESA'),W-6,6,6,'#cfd8e3','right');
 }
 function updTitle(){
@@ -4172,6 +4173,7 @@ function updVs(){G.pt++;if(G.pt>190||(G.pt>25&&hit(...OK,'Escape')))newRound()}
 /* ---------- pause ---------- */
 function drawPause(){
  R(0,0,W,H,'rgba(0,0,0,.72)');center('FERMI TUTTI!',30,24,'#e8b330');
+ if(G.p2lost){center('ASPETTAMO ER GIOCATORE 2...',54,8,'#7fd7ff')}
  const col=(f,x,keys,lab)=>{R(x,70,200,112,'rgba(20,40,46,.9)');R(x,70,200,2,'#e8b330');T(lab+' · '+f.def.name,x+8,78,8,'#fff',null);
   const m=f.def.moves;[[keys[0],'PUGNO / CALCIO'],[keys[1],m.s1.name],[keys[2],m.s2.name],[keys[3],m.su.name+' (BARRA PIENA)']].forEach(([k,n],i)=>{R(x+8,96+i*20,36,13,'#f4f1e8');T(k,x+26,99+i*20,6,'#111','center',null);wrapT(n,x+50,99+i*20,144,6,'#fff',8)})};
  const k1=coarse?['PU · CA','SP 1','SP 2','SUPER']:['A · S','D','F','G'];if(F[1].cpu){col(F[0],140,k1,'G1')}else{col(F[0],30,k1,'G1');col(F[1],250,['PU · CA','SP 1','SP 2','SUPER'],'G2')}
@@ -4228,7 +4230,7 @@ function update(){
  if(G.phase==='crawl')updCrawl();else if(G.phase==='film')updFilm();else if(G.phase==='title')updTitle();else if(G.phase==='select')updSelect();else if(G.phase==='cards')updCards();else if(G.phase==='vs')updVs();else updFight();
 }
 let last=performance.now(),acc=0;
-function frame(now){if(!document.body.classList.contains('padmode'))setMusic(musicFor(G.phase));acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();edge.clear();acc-=1000/60}render();requestAnimationFrame(frame)}
+function frame(now){if(!document.body.classList.contains('padmode'))setMusic(musicFor(G.phase));acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();edge.clear();acc-=1000/60}render();liveCopy();requestAnimationFrame(frame)}
 if(!document.body.classList.contains('padmode')&&!/[?&]pad=/.test(location.search)){startFilm();audioInit();
  // browsers may hold audio until the first interaction: wake it on any touch, click or key
  const wake=()=>{audioInit();if(AC&&AC.state==='running')['pointerdown','touchstart','keydown','click'].forEach(t=>removeEventListener(t,wake,true))};
@@ -4239,7 +4241,7 @@ requestAnimationFrame(frame);
    On a public address (e.g. GitHub Pages): a direct WebRTC link through PeerJS, no login. */
 const PUBLIC=!window.claude;
 /* auto-update on the public site: if a newer build is online, reload (only where nothing is lost) */
-const BUILD='202612152035';
+const BUILD='202612152100';
 (()=>{if(!PUBLIC||!/^https?:/.test(location.protocol))return;
  const safe=()=>!document.body.classList.contains('padmode')?['film','crawl','title','cards'].includes(G.phase):!document.hidden;
  let busy=false;
@@ -4269,7 +4271,9 @@ const hashPad=/^#pad[12]$/.test(location.hash)?+location.hash.slice(4):0;
 const qsPad=PUBLIC&&/^[12]$/.test(QS.get('pad')||'')&&QS.get('room')?+QS.get('pad'):0;
 let roomP=null;const getRoom=()=>roomP||(roomP=(async()=>{try{return window.claude?await window.claude.use('room'):null}catch(e){return null}})());
 let peerLib=null;const loadPeer=()=>peerLib||(peerLib=new Promise((ok,ko)=>{if(window.Peer)return ok(window.Peer);const s=document.createElement('script');s.src='peerjs.min.js';s.onload=()=>ok(window.Peer);s.onerror=ko;document.head.appendChild(s)}));
-function setStatus(p,on){const was=padOn[p];padOn[p]=!!on;if(p===1&&on&&!was){if(G.phase==='title')G.menu=1;else if(G.phase==='select'&&G.mode===1&&!G.done[0]){G.mode=2;G.done=[false,false];G.selRow=0}flashMsg('GIOCATORE 2 COLLEGATO!',150)}if(p===1){const s2=document.getElementById('inviteSt');if(s2){s2.textContent=on?'GIOCATORE 2: COLLEGATO':'CODICE '+GAMECODE()+' · G2: NUN C\'E\'';s2.classList.toggle('ok',!!on)}}const el=document.getElementById('st'+(p+1));if(!el)return;el.textContent='TELEFONO G'+(p+1)+(on?' · COLLEGATO':'');el.classList.toggle('on-ok',on)}
+function setStatus(p,on){const was=padOn[p];padOn[p]=!!on;
+ if(p===1&&was&&!on&&G.mode===2&&['intro','fight'].includes(G.phase)&&!G.paused){G.paused=true;G.p2lost=true;G.toast=null}
+ if(p===1&&on&&!was&&G.p2lost){G.p2lost=false;if(G.paused&&['intro','fight'].includes(G.phase)){G.paused=false;flashMsg('RIECCOLO! SE RIPIJA',150)}}if(p===1&&on&&!was){if(G.phase==='title')G.menu=1;else if(G.phase==='select'&&G.mode===1&&!G.done[0]){G.mode=2;G.done=[false,false];G.selRow=0}flashMsg('GIOCATORE 2 COLLEGATO!',150)}if(p===1){const s2=document.getElementById('inviteSt');if(s2){s2.textContent=on?'GIOCATORE 2: COLLEGATO':'CODICE '+GAMECODE()+' · G2: NUN C\'E\'';s2.classList.toggle('ok',!!on)}}const el=document.getElementById('st'+(p+1));if(!el)return;el.textContent='TELEFONO G'+(p+1)+(on?' · COLLEGATO':'');el.classList.toggle('on-ok',on)}
 function drawQR(p,url){const box=document.getElementById('qr'+p);if(!box)return;box.textContent='';try{const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas'),u=Math.max(2,Math.floor(264/n));c.width=c.height=u*n;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';
  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(k*u,r*u,u,u);c.setAttribute('aria-label','Codice QR giocatore '+p);c.dataset.url=url;box.appendChild(c)}catch(e){}}
 // phone side: a link that sends the pressed buttons to the game
@@ -4299,6 +4303,7 @@ async function enterPad(padMode){
   ['touchstart','touchmove','touchend'].forEach(t=>document.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false}));
   window.addEventListener('scroll',()=>window.scrollTo(0,0))}
  document.getElementById('padTitle').textContent='GIOCATORE '+padMode;
+ {const v=document.createElement('small');v.style.opacity='.5';v.textContent=/^\d{12}$/.test(BUILD)?'V. '+BUILD.slice(6,8)+'/'+BUILD.slice(4,6)+' '+BUILD.slice(8,10)+':'+BUILD.slice(10):'';document.querySelector('.phead').appendChild(v)}
  {const ios=/iPhone|iPod/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches,box=document.getElementById('padApp'),code=(QS.get('room')||'').replace(/^rif-/,'');
   if(box&&ios&&!app&&PUBLIC&&/^[A-Z2-9]{5}$/.test(code)){document.getElementById('padCode').textContent=code;box.hidden=false;box.querySelector('button').addEventListener('pointerdown',e=>{e.stopPropagation();box.hidden=true})}}
  const st=document.getElementById('padState');let bits=0;
@@ -4320,8 +4325,14 @@ async function enterPad(padMode){
 }
 // game side
 let liveS=null;
-function liveStream(){if(liveS)return liveS;const v=cv.captureStream?cv.captureStream(30):null;const tr=v?v.getVideoTracks():[];
+let liveCv=null,liveX=null;
+function liveCopy(){if(!liveCv)return;liveX.drawImage(cv,0,0,liveCv.width,liveCv.height)}
+function liveStream(){if(liveS)return liveS;liveCv=document.createElement('canvas');liveCv.width=960;liveCv.height=540;liveX=liveCv.getContext('2d');liveX.imageSmoothingQuality='high';liveCopy();
+ const v=liveCv.captureStream?liveCv.captureStream(24):null;const tr=v?v.getVideoTracks():[];
  if(AC){const a=audioStream();if(a)tr.push(...a.getAudioTracks())}liveS=new MediaStream(tr);return liveS}
+function capVideo(mc){let n=0;const go=()=>{const pc=mc&&mc.peerConnection;const s=pc&&pc.getSenders?pc.getSenders().find(x=>x.track&&x.track.kind==='video'):null;
+ if(!s||!s.getParameters){if(++n<20)setTimeout(go,500);return}
+ try{const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=1200000;p.encodings[0].maxFramerate=24;p.degradationPreference='maintain-framerate';s.setParameters(p).catch(()=>{})}catch(e){}};go()}
 async function hostPads(){
  if(!PUBLIC){for(const p of[1,2])drawQR(p,PAD_URL);
   const room=await getRoom();if(!room)return;
@@ -4336,14 +4347,14 @@ async function hostPads(){
  GAMECODE=()=>id.slice(4);
  const base=location.origin+location.pathname,extra=QS.get('ph')?'&ph='+QS.get('ph')+'&pp='+(QS.get('pp')||9000):'';
  const slot=[null,null],seen=[0,0];
- setInterval(()=>{for(const p of[0,1])if(slot[p]&&performance.now()-seen[p]>4000){slot[p]=null;applyPad(p,0);setStatus(p,false)}},1000);
+ setInterval(()=>{for(const p of[0,1])if(slot[p]&&performance.now()-seen[p]>6000){slot[p]=null;applyPad(p,0);setStatus(p,false)}},1000);
  let Peer;try{Peer=await loadPeer()}catch(e){return}
  const start=()=>{for(const p of[1,2])drawQR(p,base+'?pad='+p+'&room='+id+extra);
   const peer=new Peer(id,PCFG);
   peer.on('connection',conn=>{
    conn.on('data',d=>{if(!d||(d.p!==1&&d.p!==2))return;const p=d.p-1;if(slot[p]&&slot[p]!==conn)try{slot[p].close()}catch(e){}
     slot[p]=conn;conn.pp=p;seen[p]=performance.now();applyPad(p,(d.b|0)&2047);setStatus(p,true);
-    if(d.v&&!conn.media){try{conn.media=peer.call(conn.peer,liveStream())}catch(e){conn.media=null}}});
+    if(d.v&&!conn.media){try{conn.media=peer.call(conn.peer,liveStream());capVideo(conn.media)}catch(e){conn.media=null}}});
    conn.on('close',()=>{try{conn.media&&conn.media.close()}catch(e){}const p=conn.pp;if(p!=null&&slot[p]===conn){slot[p]=null;applyPad(p,0);setStatus(p,false)}})});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   peer.on('error',e=>{if(e&&e.type==='unavailable-id'){peer.destroy();id=mk();try{localStorage.setItem('rif-room',id)}catch(_){}start()}});
