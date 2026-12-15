@@ -86,9 +86,13 @@ kbd{font:12px/1 'Press Start 2P',monospace;background:#f4f1e8;color:#111;border-
 .card figcaption{font:9px/1.6 'Press Start 2P',monospace;margin-top:6px}.on-ok{color:#7fe08a}
 @media(max-width:520px){.card figure{margin:0 auto}}
 #padui{display:none}#padvid,#padhint{display:none}
+#padApp{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:5;width:min(92vw,560px);display:flex;gap:10px;align-items:center;background:#1a0f2a;border:2px solid var(--mus);border-radius:12px;padding:8px 10px;font:13px/1.4 system-ui,sans-serif;color:#f4f1e8}#padApp[hidden]{display:none}#padApp b#padCode{font:13px 'Press Start 2P',monospace;color:var(--mus)}#padApp button{font:10px 'Press Start 2P',monospace;background:var(--mus);color:#111;border:0;border-radius:8px;padding:10px 12px}
 body.padmode.vid #padvid{display:block;position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:0}
 body.padmode.vid #padui{z-index:1;background:transparent}
 body.padmode.vid #padui button{opacity:.72;background-color:rgba(24,26,34,.55)}body.padmode.vid #padui button.on{opacity:1}
+/* far-away player on a phone: smaller, see-through controls in the corners, so the game stays visible */
+body.padmode.vid:not(.desk) #padui{align-items:end}body.padmode.vid:not(.desk) .dpad{--c:min(calc((100vh - 90px) / 4.2),58px);gap:4px}body.padmode.vid:not(.desk) .acts{--c:min(calc((100vh - 90px) / 3.6),62px);gap:5px}
+body.padmode.vid:not(.desk) #padui button{opacity:.5;border-width:2px}body.padmode.vid:not(.desk) #padui .acts button{font-size:7px}body.padmode.vid:not(.desk) .ptop button{padding:8px 10px;min-width:64px;font-size:10px}
 body.padmode.vid .phead{background:rgba(0,0,0,.55);border-radius:10px;padding:6px 10px}
 body.padmode.vid.muted #padhint{display:block;position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;font:9px 'Press Start 2P',monospace;color:#111;background:var(--mus);padding:8px 10px;border-radius:8px;white-space:nowrap}
 /* a remote player on a computer: just the game, played with the keyboard */
@@ -207,6 +211,7 @@ html.padmode,body.padmode{touch-action:none;overscroll-behavior:none;-webkit-tou
 </section>
 <video id="padvid" playsinline autoplay muted></video>
 <div id="padhint">TOCCA PE' SENTI' L'AUDIO</div>
+<div id="padApp" hidden><span>Pe' giocà a <b>tutto schermo</b>: apri l'app <b>Rissa in Famiglia</b>, scegli <b>ENTRA CO' 'N CODICE</b> e scrivi <b id="padCode"></b></span><button type="button">OK</button></div>
 <div id="padui">
  <div class="dpad">
   <span></span><button data-b="2" aria-label="Su">▲</button><span></span>
@@ -507,11 +512,17 @@ const G={phase:'title',menu:0,arena:1,card:0,cardAlt:false,stage:'salotto',mode:
  cur:[0,0],alt:[false,false],done:[false,false],selT:0,toast:null};
 let F=[],projs=[],parts=[],texts=[],foods=[],junk=[];
 function flashMsg(s,t=70){G.toast={s,t}}
-let REMOTE_URL=null;
+let REMOTE_URL=null,GAMECODE=()=>'';
+function joinGame(){
+ let c=prompt("Scrivi er codice de la partita (lo vede chi t'ha invitato):",'');if(!c)return;
+ const m=c.match(/room=(rif-[A-Za-z0-9]+)/);let room=m?m[1]:'rif-'+c.toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(!/^rif-[A-Z0-9]{4,10}$/.test(room)&&!m){flashMsg('CODICE SBAJATO',150);return}
+ const q=new URLSearchParams();q.set('pad','2');q.set('room',room);q.set('v','1');for(const k of['ph','pp'])if(QS.get(k))q.set(k,QS.get(k));
+ location.href=location.pathname+'?'+q}
 async function invite(b,lab){
  const u=REMOTE_URL&&REMOTE_URL();if(!u){flashMsg("ASPETTA, ME STO A COLLEGA'...",150);return}
- try{if(navigator.share&&(coarse||!b)){await navigator.share({title:'Rissa in Famiglia',text:'Vie\' a mena\' co\' me!',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(u);flashMsg('LINK COPIATO! MANDALO',180);if(b){b.textContent='LINK COPIATO!';setTimeout(()=>b.textContent=lab,2500)}}
+ try{if(navigator.share&&(coarse||!b)){await navigator.share({title:'Rissa in Famiglia',text:'Vie\' a mena\' co\' me! Se c\'hai l\'app, aprila e scegli ENTRA CO\' \'N CODICE: '+GAMECODE(),url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(u);flashMsg('LINK COPIATO! CODICE '+GAMECODE(),180);if(b){b.textContent='LINK COPIATO!';setTimeout(()=>b.textContent=lab,2500)}}
  catch(e){flashMsg('ER LINK STA SOTTO ER GIOCO',180);const inp=document.getElementById('remoteUrl');if(inp){inp.scrollIntoView({block:'center'});inp.focus();inp.select()}}
 }
 
@@ -687,7 +698,7 @@ function aiInput(f,o){
 /* ---------- flow ---------- */
 function toTitle(){G.phase='title';G.paused=false;G.pt=0;G.tt=0}
 function altOf(p){const a=G.alt||[false,false];if(p===0)return a[0];return G.cur[0]===G.cur[1]&&a[0]===a[1]?!a[1]:a[1]}
-function toSelect(){G.alt=[false,false];G.phase='select';G.done=[false,false];G.selT=0;G.selRow=0;G.go=false;G.paused=false}
+function toSelect(){if(padOn[1]&&G.mode===1){G.mode=2;flashMsg('C\'E\' ER G2: SE MENA IN DUE!',150)}G.alt=[false,false];G.phase='select';G.done=[false,false];G.selT=0;G.selRow=0;G.go=false;G.paused=false}
 function startMatch(){
  const a=mkFighter(ROSTER[G.cur[0]],0,altOf(0));
  const b=mkFighter(ROSTER[G.cur[1]],1,altOf(1));
@@ -3924,7 +3935,7 @@ function updCards(){
  if(hit('Escape','Enter','Space')){toTitle();SFX.ok()}
 }
 /* ---------- title ---------- */
-const MENU=['DA SOLO CONTRO ER PC','IN DUE, FACCIA A FACCIA','CHI SO\' QUESTI?'];if(!window.claude)MENU.push('INVITA \'N AMICO');
+const MENU=['DA SOLO CONTRO ER PC','IN DUE, FACCIA A FACCIA','CHI SO\' QUESTI?'];if(!window.claude)MENU.push('INVITA \'N AMICO','ENTRA CO\' \'N CODICE');
 let logoCv=null;const LOGO_H=132;
 function logoCanvas(){
  if(logoCv)return logoCv;
@@ -4125,9 +4136,10 @@ function drawTitle(){
  outlined(()=>ROSTER.forEach((r,i)=>showFighter(r,xs[i],262,r.dog?1.05:.72,i<2?1:i>2?-1:(G.tick>>7)%2?1:-1,'idle')));
  G.tt=(G.tt||0)+1;const sh=G.tt>=14&&G.tt<22?(22-G.tt)*.6:0;ctx.save();ctx.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);
  drawLogo(-2+Math.sin(G.tick*.05)*1.2);ctx.restore();
- if(G.tt>20){MENU.forEach((s,i)=>{const on=G.menu===i,y=134+i*17;R(150,y,180,14,on?'rgba(232,179,48,.95)':'rgba(10,2,8,.7)');if(on){R(150,y,180,1,'#fff3c0');R(150,y+13,180,1,'#8a5a10')}T(s,W/2,y+3.5,7,on?'#111':'#fff','center',on?null:'#000');if(on){T('▶',156,y+3.5,7,'#111','left',null)}});
- const hy=134+MENU.length*17+1;R(166,hy,148,11,'rgba(10,2,8,.7)');if(G.tick%70<50)T(coarse?'TOCCA OK PE\' COMINCIÀ':'↑↓ SCEGLI · INVIO VAI',W/2,hy+2.5,5,'#fff6c8','center');
- if(padOn[1]){R(166,hy+13,148,11,'rgba(10,40,20,.8)');T('GIOCATORE 2 COLLEGATO',W/2,hy+15.5,5,'#7dff9a','center')}}
+ if(G.tt>20){const sp=MENU.length>3?15:17,mh=MENU.length>3?13:14;MENU.forEach((s,i)=>{const on=G.menu===i,y=134-(MENU.length>3?2:0)+i*sp;R(150,y,180,mh,on?'rgba(232,179,48,.95)':'rgba(10,2,8,.7)');if(on){R(150,y,180,1,'#fff3c0');R(150,y+mh-1,180,1,'#8a5a10')}T(s,W/2,y+3,7,on?'#111':'#fff','center',on?null:'#000');if(on){T('▶',156,y+3.5,7,'#111','left',null)}});
+ const hy=134-(MENU.length>3?2:0)+MENU.length*sp+1;R(166,hy,148,11,'rgba(10,2,8,.7)');if(G.tick%70<50)T(coarse?'TOCCA OK PE\' COMINCIÀ':'↑↓ SCEGLI · INVIO VAI',W/2,hy+2.5,5,'#fff6c8','center');
+ if(padOn[1]){R(166,hy+13,148,11,'rgba(10,40,20,.8)');T('GIOCATORE 2 COLLEGATO',W/2,hy+15.5,5,'#7dff9a','center')}
+ else if(GAMECODE()){R(166,hy+13,148,11,'rgba(10,2,8,.7)');T('CODICE PARTITA: '+GAMECODE(),W/2,hy+15.5,5,'#7fd7ff','center')}}
  T(coarse?'▶ INTRO':'I: INTRO',6,6,6,'#cfd8e3','left');
  T(!AC||AC.state!=='running'?'PIGIA \'N TASTO PE\' LA MUSICA':muted?(coarse?'MUSICA SPENTA':'M: MUSICA SPENTA'):(coarse?'MUSICA ACCESA':'M: MUSICA ACCESA'),W-6,6,6,'#cfd8e3','right');
 }
@@ -4136,7 +4148,7 @@ function updTitle(){
  if(hit('ArrowDown','p2d')){G.menu=(G.menu+1)%MENU.length;SFX.sel()}
  if(hit('KeyI'))introKey();
  if(G.iCnt&&G.tick-G.iT>(coarse?55:26)){const n=G.iCnt;G.iCnt=0;if(n>=3)startCrawl();else startFilm();return}
- if(hit(...OK)){SFX.ok();if(G.menu===3){invite(null);return}if(G.menu===2){G.phase='cards';G.card=G.card||0;G.cardAlt=false}else{G.mode=G.menu+1;toSelect()}}
+ if(hit(...OK)){SFX.ok();if(G.menu===3){invite(null);return}if(G.menu===4){held.clear();joinGame();return}if(G.menu===2){G.phase='cards';G.card=G.card||0;G.cardAlt=false}else{G.mode=G.menu+1;toSelect()}}
 }
 /* ---------- arena choice ---------- */
 function arenaId(){return G.arena?STAGE_IDS[G.arena-1]:HOME[ROSTER[G.cur[1]].id]}
@@ -4227,7 +4239,7 @@ requestAnimationFrame(frame);
    On a public address (e.g. GitHub Pages): a direct WebRTC link through PeerJS, no login. */
 const PUBLIC=!window.claude;
 /* auto-update on the public site: if a newer build is online, reload (only where nothing is lost) */
-const BUILD='202612152023';
+const BUILD='202612152035';
 (()=>{if(!PUBLIC||!/^https?:/.test(location.protocol))return;
  const safe=()=>!document.body.classList.contains('padmode')?['film','crawl','title','cards'].includes(G.phase):!document.hidden;
  let busy=false;
@@ -4257,7 +4269,7 @@ const hashPad=/^#pad[12]$/.test(location.hash)?+location.hash.slice(4):0;
 const qsPad=PUBLIC&&/^[12]$/.test(QS.get('pad')||'')&&QS.get('room')?+QS.get('pad'):0;
 let roomP=null;const getRoom=()=>roomP||(roomP=(async()=>{try{return window.claude?await window.claude.use('room'):null}catch(e){return null}})());
 let peerLib=null;const loadPeer=()=>peerLib||(peerLib=new Promise((ok,ko)=>{if(window.Peer)return ok(window.Peer);const s=document.createElement('script');s.src='peerjs.min.js';s.onload=()=>ok(window.Peer);s.onerror=ko;document.head.appendChild(s)}));
-function setStatus(p,on){padOn[p]=!!on;if(p===1){const s2=document.getElementById('inviteSt');if(s2){s2.textContent=on?'GIOCATORE 2: COLLEGATO':'GIOCATORE 2: NUN C\'E\'';s2.classList.toggle('ok',!!on)}}const el=document.getElementById('st'+(p+1));if(!el)return;el.textContent='TELEFONO G'+(p+1)+(on?' · COLLEGATO':'');el.classList.toggle('on-ok',on)}
+function setStatus(p,on){const was=padOn[p];padOn[p]=!!on;if(p===1&&on&&!was){if(G.phase==='title')G.menu=1;else if(G.phase==='select'&&G.mode===1&&!G.done[0]){G.mode=2;G.done=[false,false];G.selRow=0}flashMsg('GIOCATORE 2 COLLEGATO!',150)}if(p===1){const s2=document.getElementById('inviteSt');if(s2){s2.textContent=on?'GIOCATORE 2: COLLEGATO':'CODICE '+GAMECODE()+' · G2: NUN C\'E\'';s2.classList.toggle('ok',!!on)}}const el=document.getElementById('st'+(p+1));if(!el)return;el.textContent='TELEFONO G'+(p+1)+(on?' · COLLEGATO':'');el.classList.toggle('on-ok',on)}
 function drawQR(p,url){const box=document.getElementById('qr'+p);if(!box)return;box.textContent='';try{const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas'),u=Math.max(2,Math.floor(264/n));c.width=c.height=u*n;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';
  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(k*u,r*u,u,u);c.setAttribute('aria-label','Codice QR giocatore '+p);c.dataset.url=url;box.appendChild(c)}catch(e){}}
 // phone side: a link that sends the pressed buttons to the game
@@ -4287,6 +4299,8 @@ async function enterPad(padMode){
   ['touchstart','touchmove','touchend'].forEach(t=>document.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false}));
   window.addEventListener('scroll',()=>window.scrollTo(0,0))}
  document.getElementById('padTitle').textContent='GIOCATORE '+padMode;
+ {const ios=/iPhone|iPod/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches,box=document.getElementById('padApp'),code=(QS.get('room')||'').replace(/^rif-/,'');
+  if(box&&ios&&!app&&PUBLIC&&/^[A-Z2-9]{5}$/.test(code)){document.getElementById('padCode').textContent=code;box.hidden=false;box.querySelector('button').addEventListener('pointerdown',e=>{e.stopPropagation();box.hidden=true})}}
  const st=document.getElementById('padState');let bits=0;
  const vid=document.getElementById('padvid');
  if(WANTV){document.body.classList.add('vid','muted');if(!coarse){document.body.classList.add('desk');document.querySelector('.phead .keys').hidden=false}}
@@ -4316,8 +4330,10 @@ async function hostPads(){
    for(const p of[0,1]){applyPad(p,bits[p]);setStatus(p,on[p])}},()=>{});
   return}
  document.querySelectorAll('.pubnote').forEach(n=>n.hidden=false);document.querySelectorAll('.clnote').forEach(n=>n.hidden=true);
+ const mk=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.random()*A.length|0];return 'rif-'+c};
  let id=null;try{id=localStorage.getItem('rif-room')}catch(e){}
- if(!id){id='rif-'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('rif-room',id)}catch(e){}}
+ if(!id||!/^rif-[A-Z2-9]{5}$/.test(id)){id=mk();try{localStorage.setItem('rif-room',id)}catch(e){}}
+ GAMECODE=()=>id.slice(4);
  const base=location.origin+location.pathname,extra=QS.get('ph')?'&ph='+QS.get('ph')+'&pp='+(QS.get('pp')||9000):'';
  const slot=[null,null],seen=[0,0];
  setInterval(()=>{for(const p of[0,1])if(slot[p]&&performance.now()-seen[p]>4000){slot[p]=null;applyPad(p,0);setStatus(p,false)}},1000);
@@ -4330,7 +4346,7 @@ async function hostPads(){
     if(d.v&&!conn.media){try{conn.media=peer.call(conn.peer,liveStream())}catch(e){conn.media=null}}});
    conn.on('close',()=>{try{conn.media&&conn.media.close()}catch(e){}const p=conn.pp;if(p!=null&&slot[p]===conn){slot[p]=null;applyPad(p,0);setStatus(p,false)}})});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
-  peer.on('error',e=>{if(e&&e.type==='unavailable-id'){peer.destroy();id='rif-'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('rif-room',id)}catch(_){}start()}});
+  peer.on('error',e=>{if(e&&e.type==='unavailable-id'){peer.destroy();id=mk();try{localStorage.setItem('rif-room',id)}catch(_){}start()}});
   window.__peer=peer};
  start();
  // the link for a player far away: the controller with the live game behind it
@@ -4338,7 +4354,7 @@ async function hostPads(){
   inp.value=url();setInterval(()=>{if(inp.value!==url())inp.value=url()},2000);inp.addEventListener('focus',()=>inp.select());
   REMOTE_URL=url;const share=(b,lab)=>b.addEventListener('click',()=>invite(b,lab));
   share(btn,'MANDA ER LINK A CHI STA LONTANO');
-  const ib=document.getElementById('inviteBtn');if(ib){share(ib,"INVITA 'N AMICO");document.getElementById('invite').hidden=false}}
+  const ib=document.getElementById('inviteBtn');if(ib){share(ib,"INVITA 'N AMICO");document.getElementById('invite').hidden=false;setStatus(1,padOn[1])}}
 }
 if(hashPad)enterPad(hashPad);
 else if(qsPad)enterPad(qsPad);
@@ -4346,7 +4362,7 @@ else if(!PUBLIC&&coarse&&Math.min(screen.width,screen.height)<600){
  const ch=document.getElementById('choose');ch.hidden=false;
  ch.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ch.hidden=true;const p=+b.dataset.p;if(p)enterPad(p);else hostPads()}));
 }else hostPads();
-window.__G={logo:()=>logoCanvas().toDataURL(),G,MUS,get AC(){return AC},get F(){return F},get P(){return projs},press,release,render,ol:()=>outlined(()=>{})};
+window.__G={logo:()=>logoCanvas().toDataURL(),get code(){return GAMECODE()},G,MUS,get AC(){return AC},get F(){return F},get P(){return projs},press,release,render,ol:()=>outlined(()=>{})};
 }
 </script>
 </body>
