@@ -271,8 +271,8 @@ if(coarse){
  const stop=e=>{if(e.cancelable)e.preventDefault()};
  ['gesturestart','gesturechange','gestureend','dblclick'].forEach(t=>document.addEventListener(t,stop,{passive:false}));
  document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))stop(e)},{passive:false});
- const cab=document.querySelector('.cab');['touchstart','touchmove','touchend'].forEach(t=>cab.addEventListener(t,stop,{passive:false}));
- let lastEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastEnd<350)stop(e);lastEnd=n},{passive:false});
+ const cab=document.querySelector('.cab');['touchstart','touchmove','touchend'].forEach(t=>cab.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#invite')))stop(e)},{passive:false}));
+ let lastEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastEnd<350&&!(e.target.closest&&e.target.closest('#invite')))stop(e);lastEnd=n},{passive:false});
 }
 {const ios=/iPhone|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,tip=document.getElementById('homeTip');
  let seen=false;try{seen=localStorage.getItem('rissa-home-tip')==='1'}catch(e){}
@@ -506,7 +506,14 @@ function mkFighter(def,side,alt){
 const G={phase:'title',menu:0,arena:1,card:0,cardAlt:false,stage:'salotto',mode:1,tick:0,pt:0,round:1,timer:99,ft:0,stop:0,shake:0,flash:null,msg:'',paused:false,
  cur:[0,0],alt:[false,false],done:[false,false],selT:0,toast:null};
 let F=[],projs=[],parts=[],texts=[],foods=[],junk=[];
-function flashMsg(s){G.toast={s,t:70}}
+function flashMsg(s,t=70){G.toast={s,t}}
+let REMOTE_URL=null;
+async function invite(b,lab){
+ const u=REMOTE_URL&&REMOTE_URL();if(!u){flashMsg("ASPETTA, ME STO A COLLEGA'...",150);return}
+ try{if(navigator.share&&(coarse||!b)){await navigator.share({title:'Rissa in Famiglia',text:'Vie\' a mena\' co\' me!',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(u);flashMsg('LINK COPIATO! MANDALO',180);if(b){b.textContent='LINK COPIATO!';setTimeout(()=>b.textContent=lab,2500)}}
+ catch(e){flashMsg('ER LINK STA SOTTO ER GIOCO',180);const inp=document.getElementById('remoteUrl');if(inp){inp.scrollIntoView({block:'center'});inp.focus();inp.select()}}
+}
 
 function setS(f,s){if(f.state!==s){f.state=s;f.t=0;if(s==='idle')f.combo=0}}
 function start(f,m){
@@ -3917,7 +3924,7 @@ function updCards(){
  if(hit('Escape','Enter','Space')){toTitle();SFX.ok()}
 }
 /* ---------- title ---------- */
-const MENU=['DA SOLO CONTRO ER PC','IN DUE, FACCIA A FACCIA','CHI SO\' QUESTI?'];
+const MENU=['DA SOLO CONTRO ER PC','IN DUE, FACCIA A FACCIA','CHI SO\' QUESTI?'];if(!window.claude)MENU.push('INVITA \'N AMICO');
 let logoCv=null;const LOGO_H=132;
 function logoCanvas(){
  if(logoCv)return logoCv;
@@ -4119,7 +4126,8 @@ function drawTitle(){
  G.tt=(G.tt||0)+1;const sh=G.tt>=14&&G.tt<22?(22-G.tt)*.6:0;ctx.save();ctx.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);
  drawLogo(-2+Math.sin(G.tick*.05)*1.2);ctx.restore();
  if(G.tt>20){MENU.forEach((s,i)=>{const on=G.menu===i,y=134+i*17;R(150,y,180,14,on?'rgba(232,179,48,.95)':'rgba(10,2,8,.7)');if(on){R(150,y,180,1,'#fff3c0');R(150,y+13,180,1,'#8a5a10')}T(s,W/2,y+3.5,7,on?'#111':'#fff','center',on?null:'#000');if(on){T('▶',156,y+3.5,7,'#111','left',null)}});
- R(166,186,148,11,'rgba(10,2,8,.7)');if(G.tick%70<50)T(coarse?'TOCCA OK PE\' COMINCIÀ':'↑↓ SCEGLI · INVIO VAI',W/2,188.5,5,'#fff6c8','center')}
+ const hy=134+MENU.length*17+1;R(166,hy,148,11,'rgba(10,2,8,.7)');if(G.tick%70<50)T(coarse?'TOCCA OK PE\' COMINCIÀ':'↑↓ SCEGLI · INVIO VAI',W/2,hy+2.5,5,'#fff6c8','center');
+ if(padOn[1]){R(166,hy+13,148,11,'rgba(10,40,20,.8)');T('GIOCATORE 2 COLLEGATO',W/2,hy+15.5,5,'#7dff9a','center')}}
  T(coarse?'▶ INTRO':'I: INTRO',6,6,6,'#cfd8e3','left');
  T(!AC||AC.state!=='running'?'PIGIA \'N TASTO PE\' LA MUSICA':muted?(coarse?'MUSICA SPENTA':'M: MUSICA SPENTA'):(coarse?'MUSICA ACCESA':'M: MUSICA ACCESA'),W-6,6,6,'#cfd8e3','right');
 }
@@ -4128,7 +4136,7 @@ function updTitle(){
  if(hit('ArrowDown','p2d')){G.menu=(G.menu+1)%MENU.length;SFX.sel()}
  if(hit('KeyI'))introKey();
  if(G.iCnt&&G.tick-G.iT>(coarse?55:26)){const n=G.iCnt;G.iCnt=0;if(n>=3)startCrawl();else startFilm();return}
- if(hit(...OK)){SFX.ok();if(G.menu===2){G.phase='cards';G.card=G.card||0;G.cardAlt=false}else{G.mode=G.menu+1;toSelect()}}
+ if(hit(...OK)){SFX.ok();if(G.menu===3){invite(null);return}if(G.menu===2){G.phase='cards';G.card=G.card||0;G.cardAlt=false}else{G.mode=G.menu+1;toSelect()}}
 }
 /* ---------- arena choice ---------- */
 function arenaId(){return G.arena?STAGE_IDS[G.arena-1]:HOME[ROSTER[G.cur[1]].id]}
@@ -4219,7 +4227,7 @@ requestAnimationFrame(frame);
    On a public address (e.g. GitHub Pages): a direct WebRTC link through PeerJS, no login. */
 const PUBLIC=!window.claude;
 /* auto-update on the public site: if a newer build is online, reload (only where nothing is lost) */
-const BUILD='202612152016';
+const BUILD='202612152023';
 (()=>{if(!PUBLIC||!/^https?:/.test(location.protocol))return;
  const safe=()=>!document.body.classList.contains('padmode')?['film','crawl','title','cards'].includes(G.phase):!document.hidden;
  let busy=false;
@@ -4328,8 +4336,7 @@ async function hostPads(){
  // the link for a player far away: the controller with the live game behind it
  const box=document.querySelector('.remote');if(box){const url=()=>base+'?pad=2&room='+id+'&v=1'+extra,inp=document.getElementById('remoteUrl'),btn=document.getElementById('shareRemote');
   inp.value=url();setInterval(()=>{if(inp.value!==url())inp.value=url()},2000);inp.addEventListener('focus',()=>inp.select());
-  const share=(b,lab)=>b.addEventListener('click',async()=>{const u=url();try{if(navigator.share){await navigator.share({title:'Rissa in Famiglia',text:'Vie\' a mena\' co\' me!',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
-   try{await navigator.clipboard.writeText(u);b.textContent='LINK COPIATO!'}catch(e){if(b===btn){inp.focus();inp.select();b.textContent='COPIALO DA QUA SOTTO'}else{b.textContent='NUN SO COPIALLO'}}setTimeout(()=>b.textContent=lab,2500)});
+  REMOTE_URL=url;const share=(b,lab)=>b.addEventListener('click',()=>invite(b,lab));
   share(btn,'MANDA ER LINK A CHI STA LONTANO');
   const ib=document.getElementById('inviteBtn');if(ib){share(ib,"INVITA 'N AMICO");document.getElementById('invite').hidden=false}}
 }
