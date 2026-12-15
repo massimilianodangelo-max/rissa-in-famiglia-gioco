@@ -4141,7 +4141,6 @@ function drawTitle(){
  if(padOn[1]){R(166,hy+13,148,11,'rgba(10,40,20,.8)');T('GIOCATORE 2 COLLEGATO',W/2,hy+15.5,5,'#7dff9a','center')}
  else if(GAMECODE()){R(166,hy+13,148,11,'rgba(10,2,8,.7)');T('CODICE PARTITA: '+GAMECODE(),W/2,hy+15.5,5,'#7fd7ff','center')}}
  T(coarse?'▶ INTRO':'I: INTRO',6,6,6,'#cfd8e3','left');
- if(/^\d{12}$/.test(BUILD))T('V. '+BUILD.slice(6,8)+'/'+BUILD.slice(4,6)+' '+BUILD.slice(8,10)+':'+BUILD.slice(10),W-4,H-9,5,'rgba(230,230,240,.55)','right',null);
  T(!AC||AC.state!=='running'?'PIGIA \'N TASTO PE\' LA MUSICA':muted?(coarse?'MUSICA SPENTA':'M: MUSICA SPENTA'):(coarse?'MUSICA ACCESA':'M: MUSICA ACCESA'),W-6,6,6,'#cfd8e3','right');
 }
 function updTitle(){
@@ -4241,7 +4240,7 @@ requestAnimationFrame(frame);
    On a public address (e.g. GitHub Pages): a direct WebRTC link through PeerJS, no login. */
 const PUBLIC=!window.claude;
 /* auto-update on the public site: if a newer build is online, reload (only where nothing is lost) */
-const BUILD='202612152100';
+const BUILD='202612152113';
 (()=>{if(!PUBLIC||!/^https?:/.test(location.protocol))return;
  const safe=()=>!document.body.classList.contains('padmode')?['film','crawl','title','cards'].includes(G.phase):!document.hidden;
  let busy=false;
@@ -4303,7 +4302,6 @@ async function enterPad(padMode){
   ['touchstart','touchmove','touchend'].forEach(t=>document.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false}));
   window.addEventListener('scroll',()=>window.scrollTo(0,0))}
  document.getElementById('padTitle').textContent='GIOCATORE '+padMode;
- {const v=document.createElement('small');v.style.opacity='.5';v.textContent=/^\d{12}$/.test(BUILD)?'V. '+BUILD.slice(6,8)+'/'+BUILD.slice(4,6)+' '+BUILD.slice(8,10)+':'+BUILD.slice(10):'';document.querySelector('.phead').appendChild(v)}
  {const ios=/iPhone|iPod/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches,box=document.getElementById('padApp'),code=(QS.get('room')||'').replace(/^rif-/,'');
   if(box&&ios&&!app&&PUBLIC&&/^[A-Z2-9]{5}$/.test(code)){document.getElementById('padCode').textContent=code;box.hidden=false;box.querySelector('button').addEventListener('pointerdown',e=>{e.stopPropagation();box.hidden=true})}}
  const st=document.getElementById('padState');let bits=0;
