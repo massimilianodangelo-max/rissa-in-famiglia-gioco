@@ -4214,6 +4214,24 @@ requestAnimationFrame(frame);
    On claude.ai: the artifact's room capability (needs a claude.ai login on the phone).
    On a public address (e.g. GitHub Pages): a direct WebRTC link through PeerJS, no login. */
 const PUBLIC=!window.claude;
+/* auto-update on the public site: if a newer build is online, reload (only where nothing is lost) */
+const BUILD='202612151311';
+(()=>{if(!PUBLIC||!/^https?:/.test(location.protocol))return;
+ const safe=()=>!document.body.classList.contains('padmode')?['film','crawl','title','cards'].includes(G.phase):!document.hidden;
+ let busy=false;
+ const check=async(boot)=>{if(busy)return;busy=true;try{
+  const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+  const m=(await r.text()).match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
+  let tried='';try{tried=sessionStorage.getItem('rissa-upd')||''}catch(e){}
+  if(tried===m[1])return; // already reloaded for that build once: don't loop
+  if(!boot&&!safe())return;
+  try{sessionStorage.setItem('rissa-upd',m[1])}catch(e){}
+  const q=new URLSearchParams(location.search);q.set('v',m[1]);location.replace(location.pathname+'?'+q+location.hash);
+ }catch(e){}finally{busy=false}};
+ check(true);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check(false)});
+ setInterval(()=>{if(!document.hidden)check(false)},5*60*1000);
+})();
 const QS=new URLSearchParams(location.search);
 const PCFG=QS.get('ph')?{host:QS.get('ph'),port:+QS.get('pp')||9000,path:'/',secure:false}:{};
 const PAD_URL='https://claude.ai/artifact/X8r4mc7XMKKMA1TP6cfMMz#no_universal_links';
