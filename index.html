@@ -251,7 +251,7 @@ addEventListener('blur',()=>held.clear());
 cv.addEventListener('pointerdown',e=>{cv.focus();audioInit();
  // tap on the film skips it (after the audio is awake); tap on "INTRO" in the title replays it
  const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;
- if(G.phase==='film')edge.add('Escape');else if(G.phase==='crawl')edge.add('Escape');else if(G.phase==='title'&&x<64&&y<22)introKey()});
+ if(G.phase==='film')edge.add('Escape');else if(G.phase==='crawl')edge.add('Escape');else if(G.phase==='title'&&(coarse?x<140&&y<48:x<64&&y<22)){introKey();if(coarse)SFX.sel()}});
 /* phones and tablets: go full screen (and landscape where allowed) as soon as a game button is touched */
 const FS={el:document.documentElement};
 FS.can=!!(FS.el.requestFullscreen||FS.el.webkitRequestFullscreen)&&(document.fullscreenEnabled||document.webkitFullscreenEnabled);
@@ -4123,7 +4123,7 @@ function updTitle(){
  if(hit('ArrowUp','p2u')){G.menu=(G.menu+MENU.length-1)%MENU.length;SFX.sel()}
  if(hit('ArrowDown','p2d')){G.menu=(G.menu+1)%MENU.length;SFX.sel()}
  if(hit('KeyI'))introKey();
- if(G.iCnt&&G.tick-G.iT>26){const n=G.iCnt;G.iCnt=0;if(n>=3)startCrawl();else startFilm();return}
+ if(G.iCnt&&G.tick-G.iT>(coarse?55:26)){const n=G.iCnt;G.iCnt=0;if(n>=3)startCrawl();else startFilm();return}
  if(hit(...OK)){SFX.ok();if(G.menu===2){G.phase='cards';G.card=G.card||0;G.cardAlt=false}else{G.mode=G.menu+1;toSelect()}}
 }
 /* ---------- arena choice ---------- */
@@ -4215,7 +4215,7 @@ requestAnimationFrame(frame);
    On a public address (e.g. GitHub Pages): a direct WebRTC link through PeerJS, no login. */
 const PUBLIC=!window.claude;
 /* auto-update on the public site: if a newer build is online, reload (only where nothing is lost) */
-const BUILD='202612151311';
+const BUILD='202612151827';
 (()=>{if(!PUBLIC||!/^https?:/.test(location.protocol))return;
  const safe=()=>!document.body.classList.contains('padmode')?['film','crawl','title','cards'].includes(G.phase):!document.hidden;
  let busy=false;
