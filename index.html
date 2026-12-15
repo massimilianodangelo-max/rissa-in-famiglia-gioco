@@ -767,14 +767,15 @@ function updSelect(){
  if(G.selRow===0){
   if(hit('Escape')){if(G.done[0]||G.done[1]){G.done=[false,false];SFX.sel()}else toTitle();return}
   if(G.mode===1){mv(0,['ArrowLeft','p2l'],['ArrowRight','p2r']);cos(0,'ArrowDown','p2d');if(hit(...OK)&&conf(0)){cpu();G.selRow=1}}
-  else{mv(0,['ArrowLeft'],['ArrowRight']);mv(1,['p2l'],['p2r']);cos(0,'ArrowDown');cos(1,'p2d');if(hit('Enter','Space','NumpadEnter','KeyA'))conf(0);if(hit('p2ok','p2lp'))conf(1);
-   if(both())G.selRow=1}
+  else{const was=both();mv(0,['ArrowLeft'],['ArrowRight']);mv(1,['p2l'],['p2r']);cos(0,'ArrowDown');cos(1,'p2d');
+   const k1=hit('Enter','Space','NumpadEnter','KeyA'),k2=hit('p2ok','p2lp');if(k1)conf(0);if(k2)conf(1);
+   if(both()&&(!was||k1||k2))G.selRow=1}
   if(hit('ArrowUp','p2u')){G.selRow=1;SFX.sel()}
  }else{
   const n=STAGE_IDS.length+1;
   if(hit('ArrowLeft','p2l')){G.arena=(G.arena+n-1)%n;SFX.sel()}
   if(hit('ArrowRight','p2r')){G.arena=(G.arena+1)%n;SFX.sel()}
-  if(hit('ArrowDown','p2d','Escape')){G.selRow=0;G.done=[false,false];SFX.sel();return}
+  if(hit('ArrowDown','p2d','Escape')){G.selRow=0;SFX.sel();return} // back to the fighters: choices stay, ESC there undoes them
   if(hit(...OK)){
    if(G.mode===1){if(!conf(0))return;cpu()}else if(!both()){SFX.no();flashMsg('PRIMA SCEGLIETE CHI MENA!');G.selRow=0;return}
    SFX.ok();G.go=true;G.selT=0}
@@ -4215,7 +4216,7 @@ function drawSelect(){
  const ar=on&&G.tick%40<28;T((ar?'◀ ':'  ')+STAGES[aid].name+(ar?' ▶':'  '),W/2,146,6,on?'#fff':'#cfd8e3','center',null);
  const back=coarse?'MENU: TORNA':'ESC: MENU';
  R(0,161,W,10,'rgba(10,4,18,.72)');
- T(G.selRow===1?'◀ ▶ CAMBIA ARENA · ↓ TORNA AI LOTTATORI · INVIO SE MENA!':G.mode===1?'◀ ▶ LOTTATORE · ↓ COSTUME · ↑ ARENA · INVIO SCEGLI · '+back:(padOn[1]?'◀ ▶ LOTTATORE · ↓ COSTUME · INVIO SCEGLI · ↑ ARENA · '+back:'G2 NUN C\'E\': COLLEGA \'N TELEFONO · '+back),W/2,164,5,'#cfe9ec','center');
+ T(G.selRow===1?'◀ ▶ CAMBIA ARENA · ↓ TORNA AI LOTTATORI · INVIO SE MENA!':(G.mode===1?G.done[0]:G.done[0]&&G.done[1])?'↑ O INVIO: ARENA · '+(coarse?'PAUSA':'ESC')+': CAMBIA LOTTATORI':G.mode===1?'◀ ▶ LOTTATORE · ↓ COSTUME · ↑ ARENA · INVIO SCEGLI · '+back:(padOn[1]?'◀ ▶ LOTTATORE · ↓ COSTUME · INVIO SCEGLI · ↑ ARENA · '+back:'G2 NUN C\'E\': COLLEGA \'N TELEFONO · '+back),W/2,164,5,'#cfe9ec','center');
 }
 
 function render(){
@@ -4240,7 +4241,7 @@ requestAnimationFrame(frame);
    On a public address (e.g. GitHub Pages): a direct WebRTC link through PeerJS, no login. */
 const PUBLIC=!window.claude;
 /* auto-update on the public site: if a newer build is online, reload (only where nothing is lost) */
-const BUILD='202612152118';
+const BUILD='202612152127';
 (()=>{if(!PUBLIC||!/^https?:/.test(location.protocol))return;
  const safe=()=>!document.body.classList.contains('padmode')?['film','crawl','title','cards'].includes(G.phase):!document.hidden;
  let busy=false;
